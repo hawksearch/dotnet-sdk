@@ -1,0 +1,19 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+<section class="hero">
+    <h1>Search, rendered on your server</h1>
+    <p>This page is an ASP.NET Core site using the HawkSearch .NET SDK. Every search, facet, sort and page change is a
+        server call to HawkSearch with the visitor's IP address and User-Agent, and tracking events are sent from the
+        server too. Try the search box (with autocomplete) or one of these:</p>
+    <p class="chips">
+        <a href="/search?q=lighting">lighting</a>
+        <a href="/search?q=drll">drll (spelling)</a>
+        <a href="/search?q=breaker">breaker</a>
+        <a href="/search/lighting/">Lighting landing page</a>
+        <a href="/search?q=">everything</a>
+    </p>
+</section>
+<partial name="_Recommendations" model="Model.Recommendations" />

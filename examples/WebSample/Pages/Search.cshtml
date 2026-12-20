@@ -1,0 +1,128 @@
+@page "/search/{**slug}"
+@model SearchModel
+@{
+    var r = Model.Result;
+}
+@if (Model.Error != null)
+{
+    <section class="message"><h1>@Model.Heading</h1><p>@Model.Error</p><p><a href="/">Back to the home page</a></p></section>
+    return;
+}
+@if (r == null) { return; }
+
+@foreach (var banner in r.Merchandising.Items.Where(b => b.Zone == null || b.Zone.Contains("Top", StringComparison.OrdinalIgnoreCase)))
+{
+    <div class="banner">
+        @if (!string.IsNullOrEmpty(banner.Html)) { @Html.Raw(banner.Html) @* custom banners: HTML written in your Workbench *@ }
+        else if (!string.IsNullOrEmpty(banner.ImageUrl)) { <a href="@banner.ForwardUrl"><img src="@banner.ImageUrl" alt="@banner.AltTag" /></a> }
+    </div>
+}
+
+<div class="results-head">
+    <h1>@Model.Heading</h1>
+    <p class="count">@r.Pagination.NofResults.ToString("N0") @(r.Pagination.NofResults == 1 ? "item" : "items")</p>
+    @if (!string.IsNullOrEmpty(r.AdjustedKeyword) && !string.Equals(r.AdjustedKeyword, Model.Keyword, StringComparison.OrdinalIgnoreCase))
+    {
+        <p class="spell">No results for “@Model.Keyword”. Showing results for <strong>@r.AdjustedKeyword</strong>.</p>
+    }
+    @if (r.DidYouMean.Count > 0)
+    {
+        <p class="spell">Did you mean
+            @for (var i = 0; i < r.DidYouMean.Count; i++)
+            {
+                <a href="@Model.Link(new(), keyword: r.DidYouMean[i], refinement: false, keepSort: false)">@r.DidYouMean[i]</a>@(i < r.DidYouMean.Count - 1 ? ", " : "?")
+            }
+        </p>
+    }
+</div>
+
+<div class="layout">
+    <aside class="facets">
+        <details open>
+            <summary>Filter@(Model.Selected.Count > 0 ? $" ({Model.Selected.Sum(s => s.Value.Count)})" : "")</summary>
+            @if (Model.Selected.Count > 0)
+            {
+                <div class="selected">
+                    @foreach (var (field, values) in Model.Selected)
+                    {
+                        foreach (var v in values)
+                        {
+                            <a class="chip" href="@Model.Toggle(field, v)" title="Remove">@v ✕</a>
+                        }
+                    }
+                    <a class="clear" href="@Model.ClearUrl()">Clear all</a>
+                </div>
+            }
+            @foreach (var facet in r.Facets.Where(f => f.IsVisible && f.Values.Count > 0))
+            {
+                <fieldset>
+                    <legend>@facet.Name</legend>
+                    <ul>
+                        @foreach (var v in facet.Values.Take(12))
+                        {
+                            var label = System.Net.WebUtility.HtmlDecode(v.Label ?? v.Value ?? "");
+                            <li>
+                                <a class="value @(v.Selected ? "on" : "")" href="@Model.Toggle(facet.SelectionKey, v.Value ?? "")" rel="nofollow">
+                                    <span class="box" aria-hidden="true"></span>@label <span class="n">@v.Count</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </fieldset>
+            }
+        </details>
+    </aside>
+
+    <section class="results">
+        <div class="toolbar">
+            @if (r.Sorting.Items.Count > 1)
+            {
+                <form method="get" action="@Request.Path">
+                    <label>Sort
+                        <select name="sort" onchange="location.href = this.options[this.selectedIndex].dataset.href">
+                            @foreach (var s in r.Sorting.Items)
+                            {
+                                <option value="@s.Value" data-href="@Model.SortUrl(s.Value)" selected="@s.Selected">@s.Label</option>
+                            }
+                        </select>
+                    </label>
+                </form>
+            }
+        </div>
+
+        @if (r.Results.Count == 0)
+        {
+            <p class="empty">Nothing matches. Try another keyword or remove a filter.</p>
+        }
+        <ul class="cards">
+            @for (var i = 0; i < r.Results.Count; i++)
+            {
+                var doc = r.Results[i].Document;
+                var img = doc.GetValue("imageurl") ?? doc.GetValue("image");
+                <li class="card">
+                    <a href="@Model.ResultLink(r.Results[i], i)">
+                        @if (!string.IsNullOrEmpty(img)) { <img src="@img" alt="" loading="lazy" /> }
+                        <span class="type">@doc.GetValue("tab")</span>
+                        <span class="name">@System.Net.WebUtility.HtmlDecode(doc.GetValue("name") ?? r.Results[i].DocId)</span>
+                        @if (doc.GetValue("price") is { Length: > 0 } price) { <span class="price">$@SearchModel.Money(price)</span> }
+                    </a>
+                </li>
+            }
+        </ul>
+
+        @if (r.Pagination.NofPages > 1)
+        {
+            var cur = r.Pagination.CurrentPage;
+            var first = Math.Max(1, cur - 2);
+            var last = Math.Min(r.Pagination.NofPages, first + 4);
+            <nav class="pager" aria-label="Pages">
+                @if (cur > 1) { <a href="@Model.PageUrl(cur - 1)">‹ Previous</a> }
+                @for (var p = first; p <= last; p++)
+                {
+                    if (p == cur) { <span class="cur">@p</span> } else { <a href="@Model.PageUrl(p)">@p</a> }
+                }
+                @if (cur < r.Pagination.NofPages) { <a href="@Model.PageUrl(cur + 1)">Next ›</a> }
+            </nav>
+        }
+    </section>
+</div>

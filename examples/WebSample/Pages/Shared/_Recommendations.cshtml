@@ -1,0 +1,21 @@
+@model RecommendationsBlock
+@if (Model.Widget is { Items.Count: > 0 } w)
+{
+    <section class="recs">
+        <h2>@(w.Title ?? w.WidgetName)</h2>
+        <ul class="cards">
+            @foreach (var item in w.Items)
+            {
+                var name = item.ItemName ?? item.GetField("name") ?? item.Id;
+                var href = $"/go/rec?w={w.WidgetGuid}&id={Uri.EscapeDataString(item.Id ?? "")}&req={Uri.EscapeDataString(Model.RequestId ?? "")}&i={item.ItemIndex}&u={Uri.EscapeDataString(item.Url ?? "")}";
+                <li class="card">
+                    <a href="@href">
+                        @if (!string.IsNullOrEmpty(item.ImageUrl)) { <img src="@item.ImageUrl" alt="" loading="lazy" /> }
+                        <span class="name">@name</span>
+                        @if (!string.IsNullOrEmpty(item.Price)) { <span class="price">$@SearchModel.Money(item.Price)</span> }
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}

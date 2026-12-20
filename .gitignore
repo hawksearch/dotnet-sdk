@@ -1,0 +1,17 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+TestResults/
+*.nupkg
+*.snupkg
+artifacts/
+
+# Local clone of the legacy Bitbucket SDK, for reference only (never commit it)
+upstream/
+
+# Internal notes: kept local / on Bitbucket, not in the public repo
+CLAUDE.md
+engineering/

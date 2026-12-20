@@ -1,0 +1,61 @@
+﻿// HawkSearch .NET SDK: console sample.
+// Read-only calls to HawkSearch's public B2B Demo engine: search, a facet filter, a landing page, autocomplete and a
+// recommendation widget. Run: dotnet run --project examples/ConsoleSample -- [keyword]
+using HawkSearch.Sdk;
+using HawkSearch.Sdk.Search;
+
+var hs = new HawkSearchClient(new HawkSearchOptions
+{
+    Engine = "b2bdemosite",                          // first part of the vanity hosts
+    ClientGuid = "245df0f1809f40058410e18cd04287c6", // Workbench: Admin › Account Info › Setup Info
+    ApplicationName = "HawkSearch-ConsoleSample/1.0",
+});
+
+// A console app has no site visitor. On a website, pass the visitor's IP address and browser User-Agent
+// (HawkSearch requires them) plus visitor/visit ids kept in cookies: see examples/WebSample.
+var visitor = HawkSearchVisitor.CreateNew(ipAddress: null, userAgent: null);
+
+var keyword = args.Length > 0 ? string.Join(' ', args) : "lighting";
+
+// 1. Search
+var result = await hs.Search.SearchAsync(new SearchRequest { Keyword = keyword }, visitor);
+Console.WriteLine($"\"{keyword}\": {result.Pagination.NofResults:N0} results, page {result.Pagination.CurrentPage} of {result.Pagination.NofPages}");
+if (result.AdjustedKeyword != null) Console.WriteLine($"  (searched for \"{result.AdjustedKeyword}\" instead)");
+foreach (var r in result.Results.Take(5))
+    Console.WriteLine($"  {r.Document.GetValue("name")}  ${r.Document.GetValue("price")}");
+
+// 2. Facets: pick the first value of the first facet and filter on it
+var facet = result.Facets.FirstOrDefault(f => f.Values.Count > 0);
+if (facet != null)
+{
+    var value = facet.Values[0];
+    var filtered = await hs.Search.SearchAsync(new SearchRequest
+    {
+        Keyword = keyword,
+        FacetSelections = new() { [facet.SelectionKey] = new() { value.Value! } },
+    }, visitor);
+    Console.WriteLine($"\n{facet.Name} = {value.Label}: {filtered.Pagination.NofResults:N0} results (facet said {value.Count})");
+}
+
+// 3. A landing page (custom URL set in the Workbench; keep the slashes)
+var landing = await hs.Search.SearchAsync(new SearchRequest { CustomUrl = "/lighting/" }, visitor);
+Console.WriteLine($"\nLanding page /lighting/: \"{landing.PageHeading}\", {landing.Pagination.NofResults:N0} items");
+
+// 4. Autocomplete
+var ac = await hs.Search.AutocompleteAsync("dri", visitor);
+Console.WriteLine($"\nAutocomplete \"dri\": {ac.ProductCount} products");
+foreach (var p in ac.Products) Console.WriteLine($"  {p.Title}  ->  {p.Link}");
+foreach (var p in ac.Popular) Console.WriteLine($"  popular: {p.Keyword}");
+
+// 5. Recommendations
+var widget = await hs.Recommendations.GetWidgetAsync(Guid.Parse("425ffd7a-dca4-4f80-a2bd-5faa8410c75f"), visitor: visitor);
+Console.WriteLine($"\nRecommendations \"{widget?.Title}\": {widget?.Items.Count} items");
+foreach (var item in widget?.Items.Take(3) ?? Enumerable.Empty<HawkSearch.Sdk.Recommendations.RecommendationItem>())
+    Console.WriteLine($"  #{item.ItemIndex} {item.GetField("name") ?? item.Id}  ${item.Price}");
+
+// Indexing needs the engine's API key and changes the engine, so it isn't run here. The pattern (see the docs):
+//   var ix = new HawkSearchClient(new HawkSearchOptions { Engine = "...", ClientGuid = "...", ApiKey = key }).Indexing;
+//   var index = await ix.CreateIndexAsync();
+//   (await ix.IndexItemsAsync(index, documents)).ThrowIfFailed();
+//   await ix.RebuildAllAsync(index);
+//   await ix.SetCurrentIndexAsync(index);

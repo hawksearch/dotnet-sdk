@@ -1,0 +1,36 @@
+# Changelog
+
+## 1.0.0 (December 2026)
+
+First version of `HawkSearch.Sdk`. It replaces `Hawksearch.NET.SDK` (`HawksearchClient`, iDev NuGet feed, last
+version 13.3.7600.42). See [MIGRATING.md](MIGRATING.md).
+
+### New
+- One `HawkSearchClient` with `Search`, `Recommendations`, `Tracking`, `Indexing` and `Fields`.
+- Async everywhere, with `CancellationToken`s and a per-call timeout (`HawkSearchOptions.Timeout`).
+- Addresses worked out from `Engine`, `Environment` (Production, Test, Development) and `Region`; each one can still
+  be set by hand.
+- Sends `X-HawkSearch-ClientGuid`, `X-Forwarded-For` and `User-Agent` on every call (`HawkSearchVisitor`).
+- `AddHawkSearch(...)` for ASP.NET Core dependency injection, using `IHttpClientFactory`.
+- Recommendations (`GetWidgetItemsAsync`, `GetWidgetAsync`).
+- Event tracking: page load, search, click, add to cart (one or many), sale, rate, banner click and impression,
+  recommendation click, autocomplete click, and identify.
+- Landing-page fields on the search response (`Name`, `PageHeading`, `MetaDescription`, `CustomHtml`, …), spelling
+  (`AdjustedKeyword`, `DidYouMean`), redirects, merchandising banners and featured items.
+- `IndexingResult` totals what HawkSearch stored and lists the fields it ignored; `ThrowIfFailed()` stops a run on any
+  rejected item.
+- `Fields.CreateMissingFieldsAsync` creates only the fields the engine lacks.
+- Typed errors: `HawkSearchException` with the status code and response body.
+- Every property HawkSearch returns that isn't modelled is kept (`Extra`), so new API fields aren't lost.
+
+### Fixed (compared with Hawksearch.NET.SDK)
+- No more `FileNotFoundException` for Newtonsoft.Json: dependencies are declared, and Newtonsoft isn't used.
+- Autocomplete with the full response works (product thumbnails are objects; the old package expected text and threw).
+- No page of zero results: `MaxPerPage` is only sent when you set it, and 0 or less is refused.
+- Smart Bar switches are sent where the API reads them (`SmartBar`), and only when you set them.
+- No `.Result` blocking calls (deadlocks in classic ASP.NET).
+
+### Removed
+- The Exporter (feed text files and FTP upload) and its scheduler. It belonged to the Sitefinity and Kentico
+  connectors; use the Indexing API instead.
+- `UnsetCurrentIndex` and `RebuildIndex` (not needed with the index-swap flow; see MIGRATING.md).
