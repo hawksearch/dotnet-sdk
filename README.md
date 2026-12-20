@@ -59,7 +59,7 @@ builder.Services.AddHawkSearch(o => builder.Configuration.GetSection("HawkSearch
 | `Search` | `SearchAsync` (keyword, facets, sort, paging, landing pages by `CustomUrl`), `AutocompleteAsync` | No |
 | `Recommendations` | `GetWidgetItemsAsync`, `GetWidgetAsync` | No |
 | `Tracking` | Page load, search, click, add to cart, sale, rate, banner, recommendation and autocomplete clicks; `IdentifyAsync` | Only `IdentifyAsync` |
-| `Indexing` | Create, switch and delete indexes; index, update and delete items in batches; hierarchies; rebuild | Yes |
+| `Indexing` | `RebuildAsync`: a safe full reindex in one call (new index, checks, switch, switch back on failure). Also every step on its own: indexes, items in batches, updates, deletes, hierarchies | Yes |
 | `Fields` | List fields, create fields, `CreateMissingFieldsAsync` | Yes |
 
 Keep the API key on the server. The Client GUID is the engine's public search key.

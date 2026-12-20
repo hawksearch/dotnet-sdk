@@ -7,24 +7,31 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using HawkSearch.Sdk.Internal;
+using HawkSearch.Sdk.Search;
 
 namespace HawkSearch.Sdk.Indexing
 {
     /// <summary>
     /// The indexing API (index host). Needs the API key: run it on a server or in a job, never in a browser.
     /// <para>
-    /// Safe full reindex: <see cref="CreateIndexAsync"/> → <see cref="UpsertHierarchiesAsync"/> (if any) →
-    /// <see cref="IndexItemsAsync"/> (check <see cref="IndexingResult.Failed"/>) → <see cref="RebuildAllAsync"/> →
-    /// check with a search on the new index (<c>SearchRequest.IndexName</c>) → <see cref="SetCurrentIndexAsync"/> →
-    /// delete the old index. Search keeps using the current index until you switch.
+    /// Safe full reindex in one call: <see cref="RebuildAsync"/>. By hand: delete leftover non-current indexes
+    /// (an engine holds 2) → <see cref="CreateIndexAsync"/> → <see cref="UpsertHierarchiesAsync"/> and
+    /// <see cref="RebuildHierarchiesAsync"/> (if any) → <see cref="IndexItemsAsync"/> (check the result: a new index
+    /// can't be searched until it is current) → <see cref="RebuildAllAsync"/> → <see cref="SetCurrentIndexAsync"/> →
+    /// search. Search keeps using the current index until you switch.
     /// </para>
     /// </summary>
-    public class IndexingClient
+    public partial class IndexingClient
     {
         private static readonly TimeSpan LongCall = TimeSpan.FromMinutes(10);
         private readonly Transport transport;
+        private readonly SearchClient? search;
 
-        internal IndexingClient(Transport transport) => this.transport = transport;
+        internal IndexingClient(Transport transport, SearchClient? search = null)
+        {
+            this.transport = transport;
+            this.search = search;
+        }
 
         /// <summary>All indexes of the engine (an empty list for a brand-new engine).</summary>
         public async Task<IReadOnlyList<string>> GetIndexesAsync(CancellationToken cancellationToken = default)

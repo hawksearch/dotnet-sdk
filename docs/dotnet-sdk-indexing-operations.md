@@ -6,6 +6,7 @@ Indexing sends your products and content to HawkSearch. It needs the engine's **
 using HawkSearch.Sdk;
 using HawkSearch.Sdk.Fields;
 using HawkSearch.Sdk.Indexing;
+using HawkSearch.Sdk.Search;   // for the search check
 ```
 
 ## How HawkSearch indexes
@@ -40,7 +41,54 @@ var created = await hawk.Fields.CreateMissingFieldsAsync(fields);   // names of 
 
 ## 2. A full refresh
 
+### The easy way: RebuildAsync
+
+`RebuildAsync` runs the whole safe sequence in one call: the steps our own connectors use.
+
 ```csharp
+var result = await hawk.Indexing.RebuildAsync(documents, new RebuildOptions
+{
+    Hierarchies = categories,      // optional: the category tree
+    MinimumItems = 40_000,         // refuse to switch if a broken export sends far fewer items
+});
+
+Console.WriteLine($"{result.Indexing.Stored} items in {result.IndexName}, search finds {result.SearchCount}");
+```
+
+What it does, in order:
+
+1. Deletes leftover non-current indexes (an engine holds 2). It never touches the current one.
+2. Creates a new index and sends the hierarchy, then the items, in batches.
+3. Checks that HawkSearch stored every item sent, rejected none, and stored at least `MinimumItems`.
+4. Rebuilds the new index and switches search to it.
+5. Searches it. If search doesn't find items within 3 minutes, it switches back to the previous index.
+6. Keeps the previous index as a fallback until the next rebuild.
+
+If a step fails, it throws `RebuildException`, with `Step`, the `Result` so far and the cause. Search keeps using the index it had: until step 4 nothing visitors see has changed, and a new index that failed its checks is deleted.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `Hierarchies` | none | Hierarchy entries, sent and rebuilt before the items. |
+| `MinimumItems` | 1 | Fewest items that may replace the live index. Set it near your catalogue's size. |
+| `FailOnIgnoredFields` | false | Fail when HawkSearch dropped fields the engine doesn't have (otherwise listed in `result.Indexing.IgnoredFields`). |
+| `SetCurrent` | true | False: build and check the new index but don't switch to it (a test run). |
+| `CheckSearch` | true | Search after the switch and switch back if nothing is found. |
+| `RequireExactSearchCount` | false | Also require the search count to equal the items stored. Leave it off if visibility rules, tabs or variants change the count. |
+| `SearchCheckTimeout` | 3 minutes | How long to wait for search to answer. A brand-new engine needs a moment for its first index. |
+| `DeleteFailedIndex` | true | Delete a new index that failed its checks. |
+
+Pass an `IProgress<RebuildProgress>` to log each step. Create the engine's fields first (section 1). `RebuildAsync` sends items but doesn't create fields.
+
+### Step by step
+
+The same sequence by hand, if you need to change it:
+
+```csharp
+// 0. Make room: an engine holds 2 indexes
+var live = await hawk.Indexing.GetCurrentIndexAsync();
+foreach (var name in await hawk.Indexing.GetIndexesAsync())
+    if (name != live) await hawk.Indexing.DeleteIndexAsync(name);
+
 // 1. A new, empty index
 var indexName = await hawk.Indexing.CreateIndexAsync();
 
@@ -74,10 +122,11 @@ if (result.IgnoredFields.Count > 0)
 result.ThrowIfFailed();                       // stop if any item was rejected
 if (result.Stored != products.Count) throw new Exception("Not every item was stored.");
 
-// 5. Make it current, then remove the old index
-var old = await hawk.Indexing.GetCurrentIndexAsync();
+// 5. Rebuild, make it current, and check search answers (keep `live` to switch back to)
+await hawk.Indexing.RebuildAllAsync(indexName);
 await hawk.Indexing.SetCurrentIndexAsync(indexName);
-if (old != null) await hawk.Indexing.DeleteIndexAsync(old);
+var check = await hawk.Search.SearchAsync(new SearchRequest { Keyword = "" });
+if (check.Pagination.NofResults == 0 && live != null) await hawk.Indexing.SetCurrentIndexAsync(live);
 ```
 
 Notes:
@@ -85,8 +134,9 @@ Notes:
 - `IndexDocument.Set` takes one value or several. Empty and null values are left out. Every value is text: format numbers and dates with `CultureInfo.InvariantCulture`.
 - `IndexItemsAsync` sends the items in batches (at most 125 items and 4 MB each; see `IndexingBatchSize` and `IndexingBatchBytes`) and adds up the results. Pass any `IEnumerable`: a large catalogue can be streamed from your database.
 - `IndexingResult`: `Stored` (succeeded plus warnings), `Failed`, `Errors` (HawkSearch's messages), `IgnoredFields`, `Batches`.
-- An engine can hold only a few indexes (2 on development engines): creating one more fails. A failed run leaves its new index behind: delete it, or find leftovers with `GetIndexesAsync()`. `DeleteIndexAsync` refuses to delete the current index.
-- `RebuildAllAsync(indexName)` asks HawkSearch to rebuild an index's search data. You don't need it after a normal run.
+- An engine holds **2 indexes**: the current one and one more. Delete leftover non-current indexes (`GetIndexesAsync()`) before creating a new one, or creating fails. `DeleteIndexAsync` refuses to delete the current index.
+- A new index can't be searched until it is current, so check what `IndexItemsAsync` reports before switching.
+- `RebuildAllAsync(indexName)` rebuilds an index's search data (autocomplete and related searches). Run it before switching to a new index.
 
 ## Product variants
 

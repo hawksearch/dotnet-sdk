@@ -17,6 +17,9 @@ version 13.3.7600.42). See [MIGRATING.md](MIGRATING.md).
   recommendation click, autocomplete click, and identify.
 - Landing-page fields on the search response (`Name`, `PageHeading`, `MetaDescription`, `CustomHtml`, …), spelling
   (`AdjustedKeyword`, `DidYouMean`), redirects, merchandising banners and featured items.
+- `Indexing.RebuildAsync`: a safe full reindex in one call. It clears leftover indexes, creates a new one, sends the
+  hierarchy and items, checks what was stored (and `MinimumItems`), rebuilds, switches, checks search, and switches back
+  if search finds nothing. The previous index is kept as a fallback.
 - `IndexingResult` totals what HawkSearch stored and lists the fields it ignored; `ThrowIfFailed()` stops a run on any
   rejected item.
 - `Fields.CreateMissingFieldsAsync` creates only the fields the engine lacks.

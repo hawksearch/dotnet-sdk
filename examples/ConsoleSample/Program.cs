@@ -53,9 +53,8 @@ Console.WriteLine($"\nRecommendations \"{widget?.Title}\": {widget?.Items.Count}
 foreach (var item in widget?.Items.Take(3) ?? Enumerable.Empty<HawkSearch.Sdk.Recommendations.RecommendationItem>())
     Console.WriteLine($"  #{item.ItemIndex} {item.GetField("name") ?? item.Id}  ${item.Price}");
 
-// Indexing needs the engine's API key and changes the engine, so it isn't run here. The pattern (see the docs):
-//   var ix = new HawkSearchClient(new HawkSearchOptions { Engine = "...", ClientGuid = "...", ApiKey = key }).Indexing;
-//   var index = await ix.CreateIndexAsync();
-//   (await ix.IndexItemsAsync(index, documents)).ThrowIfFailed();
-//   await ix.RebuildAllAsync(index);
-//   await ix.SetCurrentIndexAsync(index);
+// Indexing needs the engine's API key and changes the engine, so it isn't run here. A safe full reindex (see the docs):
+//   var hawk = new HawkSearchClient(new HawkSearchOptions { Engine = "...", ClientGuid = "...", ApiKey = key });
+//   await hawk.Fields.CreateMissingFieldsAsync(fields);
+//   var result = await hawk.Indexing.RebuildAsync(documents, new RebuildOptions { MinimumItems = 1000 });
+//   // search switches to the new index only after every check passed; on failure it throws RebuildException

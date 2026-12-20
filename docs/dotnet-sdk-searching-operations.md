@@ -133,7 +133,7 @@ if (!string.IsNullOrEmpty(result.Redirect.Location))
 | `BoostQueries` | Raise items matching a query, for this search only. |
 | `FieldOverride` / `FacetOverride` | Return only these fields or facets (smaller answers). |
 | `SortingSetCode`, `PaginationSetCode` | Use another sorting or pagination set from the Workbench. |
-| `IndexName` | Search a specific index instead of the current one (for example to check a new index before switching to it). |
+| `IndexName` | Search a specific index instead of the current one. A newly created index can't be searched until it is made current. |
 | `SmartBar` | Turn individual ranking features off for this search (`BoostAndBury`, `VisibilityRules`, `PopularityBoost` …). Leave it out normally. |
 | `ClientData` | Visitor context: `Custom` values for visibility rules and boosts, `Origin` (latitude and longitude) and `ZipCode` for distance. The visitor ids are added for you. |
 

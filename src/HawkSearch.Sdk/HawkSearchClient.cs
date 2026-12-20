@@ -24,7 +24,7 @@ namespace HawkSearch.Sdk
             Search = new SearchClient(transport);
             Recommendations = new RecommendationsClient(transport);
             Tracking = new TrackingClient(transport);
-            Indexing = new IndexingClient(transport);
+            Indexing = new IndexingClient(transport, Search);
             Fields = new FieldsClient(transport);
         }
 

@@ -28,7 +28,7 @@ The full list of changes is in the repository's [CHANGELOG.md](https://github.co
 - **Configured by engine name:** the addresses are worked out from the engine, environment and region, instead of five URLs passed to the constructor.
 - **Required headers:** sends `X-HawkSearch-ClientGuid`, the visitor's IP address (`X-Forwarded-For`) and User-Agent on every call.
 - **New:** recommendations, event tracking, landing-page fields, spelling, redirects, merchandising, `UpdateItemsAsync`, and dependency injection (`AddHawkSearch`).
-- **Safer indexing:** batches by count and size, totals what was stored, lists fields HawkSearch dropped, `ThrowIfFailed()`.
+- **Safer indexing:** `RebuildAsync` runs a full reindex with the checks our connectors use, and only switches search to the new index when they pass. Batches by count and size, totals what was stored, lists fields HawkSearch dropped.
 - **Fixed:** the old package didn't declare its Newtonsoft.Json dependency (crash on first call), returned no results unless `MaxPerPage` was set, sent Smart Bar switches where the API ignores them, and crashed on autocomplete with the full response.
 - **Removed:** the Exporter and FTP upload (see [Working with Export API](dotnet-sdk-working-with-export-api)).
 
