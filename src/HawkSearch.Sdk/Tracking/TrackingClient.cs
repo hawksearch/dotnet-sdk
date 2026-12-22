@@ -224,15 +224,39 @@ namespace HawkSearch.Sdk.Tracking
                 ["ItemIndex"] = itemIndex,
             }, cancellationToken);
 
-        /// <summary>An autocomplete suggestion was clicked. <paramref name="keyword"/> is what the visitor had typed.</summary>
+        /// <summary>
+        /// An autocomplete suggestion was clicked. <paramref name="keyword"/> is what the visitor had typed: the
+        /// Tracking API rejects this event without one, so for Instant Engage clicks (nothing typed) use
+        /// <see cref="AutocompleteTrendingItemClickAsync"/> or <see cref="AutocompleteTrendingCategoryClickAsync"/>.
+        /// </summary>
         public Task AutocompleteClickAsync(HawkSearchVisitor visitor, string keyword, SuggestType suggestType, string name, string url, CancellationToken cancellationToken = default)
-            => SendAsync(11, visitor, new Dictionary<string, object?>
+        {
+            if (string.IsNullOrWhiteSpace(keyword)) throw new ArgumentException("The typed keyword is required (Instant Engage clicks have their own events).", nameof(keyword));
+            return SendAsync(11, visitor, new Dictionary<string, object?>
             {
                 ["Keyword"] = keyword,
                 ["Name"] = name,
                 ["SuggestType"] = (int)suggestType,
                 ["Url"] = url,
             }, cancellationToken);
+        }
+
+        /// <summary>
+        /// Instant Engage: a trending product was clicked (event 18). <paramref name="itemId"/> is its unique id:
+        /// <c>AutocompleteItem.GetItemId()</c>.
+        /// </summary>
+        public Task AutocompleteTrendingItemClickAsync(HawkSearchVisitor visitor, string itemId, string url, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(itemId)) throw new ArgumentException("The item's unique id is required.", nameof(itemId));
+            return SendAsync(18, visitor, new Dictionary<string, object?> { ["ItemId"] = itemId, ["Url"] = url }, cancellationToken);
+        }
+
+        /// <summary>
+        /// Instant Engage: a trending category was clicked (event 17). <paramref name="field"/> and
+        /// <paramref name="value"/> are the category's FieldQSName and FieldQSValue.
+        /// </summary>
+        public Task AutocompleteTrendingCategoryClickAsync(HawkSearchVisitor visitor, string field, string value, string url, CancellationToken cancellationToken = default)
+            => SendAsync(17, visitor, new Dictionary<string, object?> { ["Field"] = field, ["Value"] = value, ["Url"] = url }, cancellationToken);
 
         /// <summary>
         /// Links the visitor to a signed-in customer (PUT /api/identify). Server only: this call needs the API key.

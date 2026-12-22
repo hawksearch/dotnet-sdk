@@ -1,8 +1,10 @@
 // HawkSearch .NET SDK: web sample (ASP.NET Core Razor Pages).
 // A server-rendered search page on HawkSearch's public B2B Demo engine: search, facets, sorting, paging, landing
-// pages, spelling, autocomplete, a recommendation widget and server-side event tracking.
+// pages, spelling, autocomplete with Instant Engage, a recommendation widget, server-side event tracking and the
+// HawkSearch Assistant (AI chat widget).
 // Run: dotnet run --project examples/WebSample, then open http://localhost:5162
 using HawkSearch.Sdk;
+using HawkSearch.Sdk.Search;
 using HawkSearch.Sdk.Tracking;
 using Microsoft.AspNetCore.HttpOverrides;
 using WebSample;
@@ -25,21 +27,34 @@ app.UseStaticFiles();
 app.MapRazorPages();
 
 // Autocomplete for the search box (called by wwwroot/autocomplete.js). Returns only what the dropdown needs.
+// An empty box asks for Instant Engage: trending products, popular searches and trending categories.
 app.MapGet("/api/autocomplete", async (string? q, HawkSearchClient hs, VisitorContext vc, CancellationToken ct) =>
 {
-    if (string.IsNullOrWhiteSpace(q)) return Results.Json(new { products = Array.Empty<object>(), categories = Array.Empty<object>(), popular = Array.Empty<object>() });
-    var ac = await hs.Search.AutocompleteAsync(q.Trim(), vc.Visitor, ct);
-    string Go(SuggestType type, string name, string? url) =>
-        $"/go/ac?kw={Uri.EscapeDataString(q)}&type={(int)type}&name={Uri.EscapeDataString(name)}&u={Uri.EscapeDataString(url ?? "")}";
+    var keyword = q?.Trim() ?? "";
+    var ac = keyword.Length == 0
+        ? await hs.Search.InstantEngageAsync(vc.Visitor, ct)
+        : await hs.Search.AutocompleteAsync(keyword, vc.Visitor, ct);
+    // An engine without Instant Engage answers an empty keyword with ordinary items (or an error): show nothing then
+    if (keyword.Length == 0 && !ac.IsInstantEngage)
+        return Results.Json(new { products = Array.Empty<object>(), categories = Array.Empty<object>(), popular = Array.Empty<object>() });
+
+    string E(string? s) => Uri.EscapeDataString(s ?? "");
+    // Links go through /go/… so the click is tracked: typed suggestions with event 11, Instant Engage with 18 and 17
+    string Product(AutocompleteItem p, SuggestType type) => p.IsRecommended
+        ? $"/go/trending?id={E(p.GetItemId())}&u={E(p.Link)}"
+        : $"/go/ac?kw={E(keyword)}&type={(int)type}&name={E(p.Title)}&u={E(p.Link)}";
+    string Category(AutocompleteCategory c) => c.IsRecommended && !string.IsNullOrEmpty(c.FieldQSName)
+        ? $"/go/trending-category?f={E(c.FieldQSName)}&v={E(Uri.UnescapeDataString(c.FieldQSValue ?? ""))}"
+        : $"/search?q={E(c.Title)}";
     return Results.Json(new
     {
         productHeading = ac.ProductHeading,
         popularHeading = ac.PopularHeading,
         categoryHeading = ac.CategoryHeading,
-        products = ac.Products.Select(p => new { title = p.Title, image = p.Thumb?.Url, href = Go(SuggestType.TopProductMatches, p.Title, p.Link) })
-            .Concat(ac.Content.Select(p => new { title = p.Title, image = p.Thumb?.Url, href = Go(SuggestType.TopContentMatches, p.Title, p.Link) })),
-        categories = ac.Categories.Select(c => new { title = c.Title, href = $"/search?q={Uri.EscapeDataString(c.Title)}" }),
-        popular = ac.Popular.Select(p => new { title = p.Keyword, href = $"/search?q={Uri.EscapeDataString(p.Keyword)}" }),
+        products = ac.Products.Select(p => new { title = p.Title, image = p.Thumb?.Url, href = Product(p, SuggestType.TopProductMatches) })
+            .Concat(ac.Content.Select(p => new { title = p.Title, image = p.Thumb?.Url, href = Product(p, SuggestType.TopContentMatches) })),
+        categories = ac.Categories.Select(c => new { title = c.Title, href = Category(c) }),
+        popular = ac.Popular.Select(p => new { title = p.Keyword, href = $"/search?q={E(p.Keyword)}" }),
     });
 });
 
@@ -57,6 +72,22 @@ app.MapGet("/go/ac", async (string kw, int type, string name, string u, HawkSear
     if (!guard.IsAllowed(u)) return Results.BadRequest("Link not allowed.");
     await Track(log, () => hs.Tracking.AutocompleteClickAsync(vc.Visitor, kw, (SuggestType)type, name, u));
     return Results.Redirect(u);
+});
+
+// Instant Engage: a trending product was clicked.
+app.MapGet("/go/trending", async (string? id, string u, HawkSearchClient hs, VisitorContext vc, LinkGuard guard, ILogger<Program> log) =>
+{
+    if (!guard.IsAllowed(u)) return Results.BadRequest("Link not allowed.");
+    if (!string.IsNullOrEmpty(id)) await Track(log, () => hs.Tracking.AutocompleteTrendingItemClickAsync(vc.Visitor, id, u));
+    return Results.Redirect(u);
+});
+
+// Instant Engage: a trending category was clicked. Shows the category on this site's search page.
+app.MapGet("/go/trending-category", async (string f, string v, HawkSearchClient hs, VisitorContext vc, ILogger<Program> log) =>
+{
+    var target = $"/search?f.{Uri.EscapeDataString(f)}={Uri.EscapeDataString(v)}";
+    await Track(log, () => hs.Tracking.AutocompleteTrendingCategoryClickAsync(vc.Visitor, f, v, target));
+    return Results.Redirect(target);
 });
 
 // Recommendation click.

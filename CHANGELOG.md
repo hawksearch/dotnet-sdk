@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (December 2026)
+
+### New
+- Instant Engage: `Search.InstantEngageAsync` (autocomplete with an empty keyword), `IsRecommended` on
+  `AutocompleteItem` and `AutocompleteCategory`, `AutocompleteResponse.IsInstantEngage`, and
+  `AutocompleteItem.GetItemId(fields)` (autocomplete answers have no `DocId`: falls back to `id`, then `key`).
+- Tracking: `AutocompleteTrendingItemClickAsync` (event 18) and `AutocompleteTrendingCategoryClickAsync` (event 17).
+- Web sample: Instant Engage in the header search box (`/go/trending`, `/go/trending-category` track the clicks), and
+  the HawkSearch Assistant widget on every page (site look, product-card field mapping, search context, "Ask the
+  assistant" button, a tool that opens a search once the reply is complete).
+
+### Changed
+- `AutocompleteClickAsync` throws `ArgumentException` for an empty keyword. The Tracking API answers HTTP 400 for it.
+
 ## 1.0.0 (December 2026)
 
 First version of `HawkSearch.Sdk`. It replaces `Hawksearch.NET.SDK` (`HawksearchClient`, iDev NuGet feed, last

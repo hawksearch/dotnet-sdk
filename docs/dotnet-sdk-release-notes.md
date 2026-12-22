@@ -8,7 +8,8 @@ dotnet add package HawkSearch.Sdk
 
 | Version | What it is |
 | --- | --- |
-| `HawkSearch.Sdk` 1.0.0 (December 2026) | **Use this.** The version these docs and the [examples](https://github.com/hawksearch/dotnet-sdk/tree/main/examples) use. |
+| `HawkSearch.Sdk` 1.1.0 (December 2026) | **Use this.** The version these docs and the [examples](https://github.com/hawksearch/dotnet-sdk/tree/main/examples) use. |
+| `HawkSearch.Sdk` 1.0.0 (December 2026) | The first version. 1.1.0 adds to it without changing anything that worked. |
 | `Hawksearch.NET.SDK` 10.2.6600.x to 13.3.7600.42 | The previous package, on the iDev NuGet feed (`https://nuget.idevdesign.net/nuget`). Its version numbers follow Sitefinity. It's no longer updated. Moving to 1.0 is described [below](#moving-from-hawksearchnetsdk). |
 
 The full list of changes is in the repository's [CHANGELOG.md](https://github.com/hawksearch/dotnet-sdk/blob/main/CHANGELOG.md).
@@ -21,6 +22,14 @@ The full list of changes is in the repository's [CHANGELOG.md](https://github.co
 | .NET Framework | 4.8, through .NET Standard 2.0 |
 | ASP.NET Core | 8 (the web sample) |
 | HawkSearch | Search API v2, Recommendations API v2, Tracking API, Indexing API v2, Dashboard API v11 |
+
+## What 1.1.0 added
+
+- **[Instant Engage](dotnet-sdk-instant-engage):** `Search.InstantEngageAsync` (autocomplete with an empty keyword), `IsRecommended` on suggestions, `AutocompleteResponse.IsInstantEngage`, and `AutocompleteItem.GetItemId()` for tracking.
+- **Tracking:** `AutocompleteTrendingItemClickAsync` (event 18) and `AutocompleteTrendingCategoryClickAsync` (event 17). `AutocompleteClickAsync` now refuses an empty keyword with `ArgumentException`: the Tracking API rejected those events anyway.
+- **Web sample:** Instant Engage in the search box, and the [HawkSearch Assistant](dotnet-sdk-assistant) on every page.
+
+Moving from 1.0.0: nothing to change, unless you called `AutocompleteClickAsync` with an empty keyword (use the Instant Engage events for those clicks).
 
 ## What 1.0 changed
 

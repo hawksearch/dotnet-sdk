@@ -40,5 +40,14 @@ namespace HawkSearch.Sdk.Search
         /// <summary>Shortcut: suggestions for a partial keyword, with full documents.</summary>
         public Task<AutocompleteResponse> AutocompleteAsync(string keyword, HawkSearchVisitor? visitor = null, CancellationToken cancellationToken = default)
             => AutocompleteAsync(new AutocompleteRequest { Keyword = keyword }, visitor, cancellationToken);
+
+        /// <summary>
+        /// Instant Engage: suggestions before the visitor types (autocomplete with an empty keyword). With Instant
+        /// Engage on, the engine answers with trending products, popular searches and trending categories
+        /// (<see cref="AutocompleteResponse.IsInstantEngage"/>). With it off, the answer is an error or simply the
+        /// first items in the index.
+        /// </summary>
+        public Task<AutocompleteResponse> InstantEngageAsync(HawkSearchVisitor? visitor = null, CancellationToken cancellationToken = default)
+            => AutocompleteAsync(new AutocompleteRequest { Keyword = "" }, visitor, cancellationToken);
     }
 }

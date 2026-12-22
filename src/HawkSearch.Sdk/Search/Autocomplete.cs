@@ -58,6 +58,12 @@ namespace HawkSearch.Sdk.Search
         public string? PopularHeading { get; set; }
         /// <summary>Label of the "view all" button.</summary>
         public string? ViewAllButtonLabel { get; set; }
+        /// <summary>
+        /// True when this is an Instant Engage answer (the keyword was empty and the engine sent trending products or
+        /// categories). Instant Engage is turned on in the Workbench under Keyword Search › Instant Engage.
+        /// </summary>
+        [JsonIgnore]
+        public bool IsInstantEngage => Products.Exists(p => p.IsRecommended) || Categories.Exists(c => c.IsRecommended);
         /// <summary>Everything else HawkSearch sent.</summary>
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? Extra { get; set; }
@@ -84,6 +90,26 @@ namespace HawkSearch.Sdk.Search
         public string? Html { get; set; }
         /// <summary>The full result (when DisplayFullResponse is on).</summary>
         public SearchResult? Results { get; set; }
+        /// <summary>True for an Instant Engage trending product (track its click with AutocompleteTrendingItemClickAsync).</summary>
+        public bool IsRecommended { get; set; }
+
+        /// <summary>
+        /// The item's unique id, for tracking: the result's DocId, else the first of <paramref name="fields"/> that has
+        /// a value (default "id", then "key"). Autocomplete answers usually leave DocId empty, so name your engine's
+        /// unique id field when it is called something else. Needs DisplayFullResponse (the default).
+        /// </summary>
+        public string? GetItemId(params string[] fields)
+        {
+            if (!string.IsNullOrEmpty(Results?.DocId)) return Results!.DocId;
+            foreach (var field in fields.Length > 0 ? fields : DefaultIdFields)
+            {
+                var value = Results?.Document.GetValue(field);
+                if (!string.IsNullOrEmpty(value)) return value;
+            }
+            return null;
+        }
+
+        private static readonly string[] DefaultIdFields = { "id", "key" };
 
         /// <summary>The name to show, as plain text (HTML removed).</summary>
         public string Title => AutocompleteText.Plain(ProductName ?? Value);
@@ -112,6 +138,8 @@ namespace HawkSearch.Sdk.Search
         public string? FieldQSName { get; set; }
         /// <summary>The facet value.</summary>
         public string? FieldQSValue { get; set; }
+        /// <summary>True for an Instant Engage trending category (track its click with AutocompleteTrendingCategoryClickAsync).</summary>
+        public bool IsRecommended { get; set; }
         /// <summary>Everything else HawkSearch sent.</summary>
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? Extra { get; set; }

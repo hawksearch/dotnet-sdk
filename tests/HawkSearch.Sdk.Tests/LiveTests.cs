@@ -58,6 +58,16 @@ public class LiveTests
     }
 
     [SkippableFactAttribute]
+    public async Task Instant_engage()
+    {
+        if (!Enabled) return;
+        var ie = await Client().Search.InstantEngageAsync(Visitor); // Instant Engage is on for b2bdemosite (2026-12-22)
+        Assert.True(ie.IsInstantEngage);
+        Assert.NotEmpty(ie.Popular);
+        Assert.All(ie.Products, p => Assert.False(string.IsNullOrEmpty(p.GetItemId())));
+    }
+
+    [SkippableFactAttribute]
     public async Task Recommendation_widget()
     {
         if (!Enabled) return;

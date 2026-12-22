@@ -1,3 +1,10 @@
+@inject IConfiguration Configuration
+@{
+    // The HawkSearch Assistant (appsettings.json › "Assistant"): public IDs from the assistant's embed code in the
+    // HawkSearch dashboard. Leave AccountId empty to turn the widget off.
+    var assistant = Configuration.GetSection("Assistant");
+    var assistantOn = !string.IsNullOrWhiteSpace(assistant["AccountId"]);
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,6 +37,13 @@
         <code>HawkSearch.Sdk</code> @HawkSearchClient.Version · <a href="https://developerdocs.hawksearch.com/docs/net-sdk">.NET SDK docs</a>
     </footer>
     <script src="~/autocomplete.js" asp-append-version="true"></script>
+    @if (assistantOn)
+    {
+        <script type="application/json" id="assistant-config">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { apiUrl = assistant["ApiUrl"], accountId = assistant["AccountId"], agentId = assistant["AgentId"] }))</script>
+        @* The widget itself: a separate script, not part of the SDK. Pin the version you tested. *@
+        <script src="https://cdn.jsdelivr.net/npm/@@bridgeline-digital/hawkai-assistant@1.2.0/dist/hawkai-assistant.js"></script>
+        <script src="~/assistant.js" asp-append-version="true"></script>
+    }
     <script>
         // On phones the filters start folded, so the results come first.
         if (matchMedia('(max-width: 760px)').matches) document.querySelectorAll('.facets details').forEach((d) => d.removeAttribute('open'));

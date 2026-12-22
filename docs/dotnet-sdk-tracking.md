@@ -44,7 +44,8 @@ catch (Exception e) { logger.LogWarning(e, "HawkSearch tracking failed"); }
 | Rate | `RateAsync(visitor, uniqueId, value)` | A product was rated 1 to 5. |
 | Banner | `BannerImpressionAsync` / `BannerClickAsync(visitor, trackingId, bannerId, campaignId)` | A merchandising banner was shown or clicked. |
 | Recommendation click | `RecommendationClickAsync(visitor, widgetGuid, uniqueId, requestId, itemIndex)` | A recommended item was clicked. |
-| Autocomplete click | `AutocompleteClickAsync(visitor, keyword, suggestType, name, url)` | A suggestion was clicked. |
+| Autocomplete click | `AutocompleteClickAsync(visitor, keyword, suggestType, name, url)` | A suggestion was clicked after typing (the keyword is required). |
+| Instant Engage clicks | `AutocompleteTrendingItemClickAsync(visitor, itemId, url)` / `AutocompleteTrendingCategoryClickAsync(visitor, field, value, url)` | A trending product or category was clicked before typing. See [Instant Engage](dotnet-sdk-instant-engage#tracking). 1.1.0. |
 | Identify | `IdentifyAsync(visitor, userId)` | A visitor signed in. Needs the API key. |
 
 `page` is an optional `PageInfo` with `RequestPath` and `QueryString`.

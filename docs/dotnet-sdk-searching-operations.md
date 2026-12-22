@@ -157,6 +157,8 @@ foreach (var k in ac.Popular)
 
 In a web page, call autocomplete from a small endpoint of your own and fetch it from the search box. The web sample's `/api/autocomplete` (in `Program.cs`) and `wwwroot/autocomplete.js` show the whole thing, including keyboard navigation and the autocomplete click event.
 
+To show trending products and popular searches when the visitor clicks into the empty box, see [Instant Engage](dotnet-sdk-instant-engage).
+
 ## Recommendations
 
 Show a recommendation widget set up in the Workbench by its GUID:

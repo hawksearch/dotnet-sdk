@@ -10,6 +10,7 @@
     const close = () => { box.hidden = true; box.innerHTML = ''; active = -1; };
     const links = () => [...box.querySelectorAll('a')];
 
+    // q = '' asks for Instant Engage (what's trending, before the visitor types)
     async function load(q) {
         controller?.abort();
         controller = new AbortController();
@@ -32,9 +33,12 @@
     input.addEventListener('input', () => {
         clearTimeout(timer);
         const q = input.value.trim();
+        if (q.length === 0) return load('');
         if (q.length < 2) return close();
         timer = setTimeout(() => load(q), 180);
     });
+    // Instant Engage: clicking into the empty box shows what's trending
+    input.addEventListener('focus', () => { if (!input.value.trim() && box.hidden) load(''); });
     input.addEventListener('keydown', (e) => {
         const items = links();
         if (box.hidden || !items.length) return;

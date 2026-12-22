@@ -2,7 +2,7 @@
 
 The HawkSearch .NET SDK (`HawkSearch.Sdk`) is a C# client for HawkSearch's APIs. Use it to build search on the server: an ASP.NET Core or MVC site, a back-office tool, or a job that sends your catalogue to HawkSearch. It covers search, autocomplete, landing pages, recommendations, event tracking, indexing and fields.
 
-**Working examples:** the [SDK repository](https://github.com/hawksearch/dotnet-sdk) has two runnable samples on HawkSearch's B2B Demo engine: a console app and an ASP.NET Core search page with facets, landing pages, autocomplete, recommendations and tracking. The code on these pages comes from them.
+**Working examples:** the [SDK repository](https://github.com/hawksearch/dotnet-sdk) has two runnable samples on HawkSearch's B2B Demo engine: a console app and an ASP.NET Core search page with facets, landing pages, autocomplete with Instant Engage, recommendations, tracking and the HawkSearch Assistant. The code on these pages comes from them.
 
 ## Which page to read
 
@@ -12,6 +12,8 @@ The HawkSearch .NET SDK (`HawkSearch.Sdk`) is a C# client for HawkSearch's APIs.
 | Look up a setting, or see how the client handles errors | [HawkSearchClient](dotnet-sdk-hawksearchclient) |
 | Build a search page: facets, sorting, paging, landing pages, autocomplete, recommendations | [Searching operations](dotnet-sdk-searching-operations) |
 | Send page-load, search, click, add-to-cart and sale events | [Tracking](dotnet-sdk-tracking) |
+| Show trending products and popular searches before the visitor types | [Instant Engage](dotnet-sdk-instant-engage) |
+| Add the HawkSearch Assistant (AI chat) and connect it to your search pages | [Assistant](dotnet-sdk-assistant) |
 | Send your products and content to HawkSearch | [Indexing operations](dotnet-sdk-indexing-operations) |
 | Move from `Hawksearch.NET.SDK` or its Exporter | [Working with Export API](dotnet-sdk-working-with-export-api) and [Versions and changes](dotnet-sdk-release-notes) |
 

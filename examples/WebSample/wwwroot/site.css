@@ -75,3 +75,7 @@ footer { text-align: center; font-size: 14px; color: #55557a; padding: 24px 16px
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .card a { padding: 10px; }
 }
+
+/* "Ask the assistant" next to the result count (shown once the HawkSearch Assistant has started) */
+.ask { margin-left: 12px; font: inherit; font-weight: 700; font-size: 14px; border: 0; border-radius: 999px; padding: 7px 16px; background: var(--navy); color: #fff; cursor: pointer; }
+.ask span { color: var(--soft); }

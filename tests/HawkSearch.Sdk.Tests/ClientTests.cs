@@ -159,6 +159,27 @@ public class AutocompleteTests
     }
 
     [Fact]
+    public async Task Instant_engage_reads_trending_products_and_their_ids()
+    {
+        var h = new FakeHandler(FakeHandler.Sample("autocomplete-instant-engage.json"));
+        var r = await FakeHandler.Client(h).Search.InstantEngageAsync();
+        using (var body = JsonDocument.Parse(h.Requests[0].Body))
+            Assert.Equal("", body.RootElement.GetProperty("Keyword").GetString());
+        Assert.True(r.IsInstantEngage);
+        Assert.Equal(0, r.Count);
+        Assert.All(r.Products, p => Assert.True(p.IsRecommended));
+        Assert.Equal("126429", r.Products[0].GetItemId()); // no DocId in autocomplete: falls back to "key"
+        Assert.Equal("breaker", r.Popular[0].Keyword);
+    }
+
+    [Fact]
+    public async Task Typed_suggestions_are_not_instant_engage()
+    {
+        var r = await FakeHandler.Client(new FakeHandler(FakeHandler.Sample("ac.json"))).Search.AutocompleteAsync("dri");
+        Assert.False(r.IsInstantEngage);
+    }
+
+    [Fact]
     public void Popular_without_raw_value_uses_label_text()
         => Assert.Equal("light", new AutocompletePopular { Value = "<b>light</b>" }.Keyword);
 }
@@ -255,6 +276,28 @@ public class TrackingTests
         Assert.Equal("6f504218-740c-4cf0-a0f6-08461368068e", events[6].Data.GetProperty("RequestId").GetString());
         Assert.Equal(3, events[7].Data.GetProperty("SuggestType").GetInt32());
         Assert.False(events[1].Data.TryGetProperty("Nothing", out _));
+    }
+
+    [Fact]
+    public async Task Instant_engage_click_events()
+    {
+        var h = new FakeHandler("");
+        var t = FakeHandler.Client(h).Tracking;
+        await t.AutocompleteTrendingItemClickAsync(Visitor, "126429", "https://hawk-demo.com/p/1");
+        await t.AutocompleteTrendingCategoryClickAsync(Visitor, "category", "Lighting", "https://example.com/search?category=Lighting");
+        var events = h.Requests.Select(r => Decode(r.Body)).ToList();
+        Assert.Equal(new[] { 18, 17 }, events.Select(e => e.Envelope.GetProperty("EventType").GetInt32()));
+        Assert.Equal("126429", events[0].Data.GetProperty("ItemId").GetString());
+        Assert.Equal("Lighting", events[1].Data.GetProperty("Value").GetString());
+        Assert.Equal("category", events[1].Data.GetProperty("Field").GetString());
+    }
+
+    [Fact]
+    public async Task Events_the_tracking_api_would_reject_are_refused()
+    {
+        var t = FakeHandler.Client(new FakeHandler("")).Tracking;
+        await Assert.ThrowsAsync<ArgumentException>(() => t.AutocompleteClickAsync(Visitor, "", SuggestType.PopularSearches, "breaker", "/search?q=breaker"));
+        await Assert.ThrowsAsync<ArgumentException>(() => t.AutocompleteTrendingItemClickAsync(Visitor, "", "https://hawk-demo.com/p/1"));
     }
 
     [Fact]

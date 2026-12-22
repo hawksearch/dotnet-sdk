@@ -20,7 +20,17 @@
 
 <div class="results-head">
     <h1>@Model.Heading</h1>
-    <p class="count">@r.Pagination.NofResults.ToString("N0") @(r.Pagination.NofResults == 1 ? "item" : "items")</p>
+    <p class="count">@r.Pagination.NofResults.ToString("N0") @(r.Pagination.NofResults == 1 ? "item" : "items")
+        <button type="button" class="ask" data-ask-assistant hidden><span aria-hidden="true">✦</span> Ask the assistant</button></p>
+    @* What the visitor is looking at, for the HawkSearch Assistant (wwwroot/assistant.js sends it with every question) *@
+    <script type="application/json" id="assistant-context">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
+    {
+        page = Model.IsLanding ? "Landing page: " + Model.Heading : "Search results",
+        keyword = Model.IsLanding ? "" : Model.Keyword ?? "",
+        filters = Model.Selected,
+        totalResults = r.Pagination.NofResults,
+        shownResults = r.Results.Take(12).Select(x => System.Net.WebUtility.HtmlDecode(x.Document.GetValue("name") ?? x.DocId)),
+    }))</script>
     @if (!string.IsNullOrEmpty(r.AdjustedKeyword) && !string.Equals(r.AdjustedKeyword, Model.Keyword, StringComparison.OrdinalIgnoreCase))
     {
         <p class="spell">No results for “@Model.Keyword”. Showing results for <strong>@r.AdjustedKeyword</strong>.</p>
