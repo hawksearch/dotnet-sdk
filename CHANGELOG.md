@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (December 2026)
+
+### New
+- Smart Response follows the visitor's facets: `AskAsync(query, searchRequest)` and `StreamAsync(query, searchRequest)`
+  send the search (`Keyword`, `FacetSelections`, `SearchWithin`…) as `searchRequestJson`, so the answer only uses items
+  the visitor can see. Page, sort and page size are left out. The `(query)` overloads work as before.
+- Web sample: `/api/smart-response` passes the page's facets (`f.*`), and the browser keeps a finished answer for the
+  same keyword and facets, so paging and sorting don't ask again. Console sample: a facet example.
+
 ## 1.2.0 (December 2026)
 
 ### New

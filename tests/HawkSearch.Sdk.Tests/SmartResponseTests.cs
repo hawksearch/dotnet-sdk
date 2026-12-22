@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using HawkSearch.Sdk.Search;
 using HawkSearch.Sdk.SmartResponse;
 
 namespace HawkSearch.Sdk.Tests;
@@ -119,5 +120,38 @@ public class SmartResponseTests
         var options = JsonSerializer.Deserialize<HawkSearchOptions>("{\"Engine\":\"b2bdemosite\",\"ClientGuid\":\"x\",\"SmartResponse\":{\"AccountId\":\"e3662\",\"AgentId\":\"a1\"}}")!;
         Assert.Equal("e3662", options.SmartResponse!.AccountId);
         Assert.Equal("https://assistant-prod.hawksearch.net/", options.SmartResponse.ApiUrl.ToString());
+    }
+
+    [Fact]
+    public async Task The_search_request_is_sent_as_an_object_without_page_and_sort()
+    {
+        var handler = new FakeHandler(FakeHandler.Sample("smart-response.json"));
+        var search = new SearchRequest
+        {
+            Keyword = "breaker",
+            PageNo = 3,
+            MaxPerPage = 48,
+            SortBy = "price",
+            FacetSelections = new() { ["manufacturer_name"] = new() { "Murray" } },
+        };
+        await Client(handler).SmartResponse.AskAsync("breaker", search);
+        var sent = JsonDocument.Parse(handler.Requests[0].Body).RootElement.GetProperty("searchRequestJson");
+        Assert.Equal(JsonValueKind.Object, sent.ValueKind);
+        Assert.Equal("breaker", sent.GetProperty("Keyword").GetString());
+        Assert.Equal("Murray", sent.GetProperty("FacetSelections").GetProperty("manufacturer_name")[0].GetString());
+        Assert.Equal("00000000000000000000000000000abc", sent.GetProperty("ClientGuid").GetString());
+        Assert.False(sent.TryGetProperty("PageNo", out _));
+        Assert.False(sent.TryGetProperty("SortBy", out _));
+        Assert.False(sent.TryGetProperty("MaxPerPage", out _));
+        Assert.Equal(3, search.PageNo); // the caller's request is left as it was
+
+        // Without one, nothing extra is sent
+        await Client(handler).SmartResponse.AskAsync("breaker");
+        Assert.False(JsonDocument.Parse(handler.Requests[1].Body).RootElement.TryGetProperty("searchRequestJson", out _));
+
+        // Streaming sends it too, and fills in the keyword when the request has none
+        var stream = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("event: done\ndata: {}\n\n", Encoding.UTF8, "text/event-stream") });
+        await foreach (var _ in Client(stream).SmartResponse.StreamAsync("drill", new SearchRequest { FacetSelections = new() { ["brand"] = new() { "Milwaukee" } } })) { }
+        Assert.Equal("drill", JsonDocument.Parse(stream.Requests[0].Body).RootElement.GetProperty("searchRequestJson").GetProperty("Keyword").GetString());
     }
 }

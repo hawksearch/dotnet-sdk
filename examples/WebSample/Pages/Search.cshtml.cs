@@ -28,11 +28,19 @@ public class SearchModel(HawkSearchClient hs, VisitorContext vc, ILogger<SearchM
     public bool ShowSmartResponse => hs.Options.SmartResponse != null && !IsLanding && (Keyword?.Trim().Length ?? 0) >= 3;
     public string Heading => IsLanding ? (Result?.PageHeading ?? Result?.Name ?? Slug!.Trim('/')) : string.IsNullOrWhiteSpace(Keyword) ? "All items" : $"Results for “{Keyword}”";
 
+    /// <summary>The facet values in the address: ?f.manufacturer_name=Eaton&amp;f.amperage=100 A. Also used by /api/smart-response.</summary>
+    public static Dictionary<string, List<string>> FacetsFrom(IQueryCollection query)
+    {
+        var facets = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, values) in query)
+            if (key.StartsWith("f.", StringComparison.Ordinal) && key.Length > 2)
+                facets[key[2..]] = values.Where(v => !string.IsNullOrEmpty(v)).Select(v => v!).ToList();
+        return facets;
+    }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        foreach (var (key, values) in Request.Query)
-            if (key.StartsWith("f.", StringComparison.Ordinal) && key.Length > 2)
-                Selected[key[2..]] = values.Where(v => !string.IsNullOrEmpty(v)).Select(v => v!).ToList();
+        foreach (var (field, values) in FacetsFrom(Request.Query)) Selected[field] = values;
 
         var request = new SearchRequest
         {

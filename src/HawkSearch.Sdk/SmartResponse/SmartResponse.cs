@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using HawkSearch.Sdk.Internal;
+using HawkSearch.Sdk.Search;
 
 namespace HawkSearch.Sdk.SmartResponse
 {
@@ -25,12 +26,20 @@ namespace HawkSearch.Sdk.SmartResponse
 
         /// <summary>
         /// The whole answer to <paramref name="query"/> (the visitor's keyword). Takes a few seconds: for a page,
-        /// prefer <see cref="StreamAsync"/> and show the answer as it's written, after the results.
+        /// prefer <see cref="O:HawkSearch.Sdk.SmartResponse.SmartResponseClient.StreamAsync"/> and show the answer as it's written, after the results.
         /// <see cref="SmartResponseAnswer.Recommendation"/> is empty when the search finds nothing.
         /// </summary>
-        public async Task<SmartResponseAnswer> AskAsync(string query, CancellationToken cancellationToken = default)
+        public Task<SmartResponseAnswer> AskAsync(string query, CancellationToken cancellationToken = default)
+            => AskAsync(query, null, cancellationToken);
+
+        /// <summary>
+        /// The whole answer to the search the visitor sees: <paramref name="searchRequest"/> is that search (facets,
+        /// search within…), so the answer only uses items that match it. Pass the same request you gave
+        /// <c>Search.SearchAsync</c>; the page number and sort are left out.
+        /// </summary>
+        public async Task<SmartResponseAnswer> AskAsync(string query, SearchRequest? searchRequest, CancellationToken cancellationToken = default)
         {
-            var answer = await transport.PostToAsync<SmartResponseAnswer>(Endpoint(), Body(query, stream: false), cancellationToken).ConfigureAwait(false);
+            var answer = await transport.PostToAsync<SmartResponseAnswer>(Endpoint(), Body(query, stream: false, searchRequest), cancellationToken).ConfigureAwait(false);
             return answer ?? new SmartResponseAnswer();
         }
 
@@ -39,9 +48,16 @@ namespace HawkSearch.Sdk.SmartResponse
         /// (a few words each), then one <see cref="SmartResponseUpdateKind.Results"/> update (the items the answer is
         /// about), then <see cref="SmartResponseUpdateKind.Done"/>.
         /// </summary>
-        public async IAsyncEnumerable<SmartResponseUpdate> StreamAsync(string query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        public IAsyncEnumerable<SmartResponseUpdate> StreamAsync(string query, CancellationToken cancellationToken = default)
+            => StreamAsync(query, null, cancellationToken);
+
+        /// <summary>
+        /// The answer to the search the visitor sees, as it's written. <paramref name="searchRequest"/> is that search
+        /// (facets, search within…): see <see cref="AskAsync(string, SearchRequest?, CancellationToken)"/>.
+        /// </summary>
+        public async IAsyncEnumerable<SmartResponseUpdate> StreamAsync(string query, SearchRequest? searchRequest, [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            using var response = await transport.PostStreamAsync(Endpoint(), Body(query, stream: true), cancellationToken).ConfigureAwait(false);
+            using var response = await transport.PostStreamAsync(Endpoint(), Body(query, stream: true, searchRequest), cancellationToken).ConfigureAwait(false);
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             using var reader = new StreamReader(stream, Encoding.UTF8);
             var answer = new StringBuilder();
@@ -104,7 +120,7 @@ namespace HawkSearch.Sdk.SmartResponse
 
         private Uri Endpoint() => new Uri(Settings().ApiUrl, "invocations");
 
-        private Dictionary<string, object> Body(string query, bool stream)
+        private Dictionary<string, object> Body(string query, bool stream, SearchRequest? searchRequest)
         {
             if (string.IsNullOrWhiteSpace(query)) throw new ArgumentException("Smart Response needs a query.", nameof(query));
             var s = Settings();
@@ -117,6 +133,15 @@ namespace HawkSearch.Sdk.SmartResponse
                 ["query"] = query.Trim(),
             };
             if (s.SearchEndpoint != null) body["searchEndpoint"] = s.SearchEndpoint.ToString().TrimEnd('/');
+            if (searchRequest != null)
+            {
+                // The search the visitor sees, as the Search API takes it (an object, not a string). The answer is
+                // about the best matches, so the page and sort are left out.
+                var search = Internal.Body.WithClient(searchRequest, transport.Options.ClientGuid, null);
+                foreach (var key in new[] { "PageNo", "SortBy", "MaxPerPage", "ClientData" }) search.Remove(key);
+                if (search["Keyword"] == null) search["Keyword"] = query.Trim();
+                body["searchRequestJson"] = search;
+            }
             return body;
         }
     }
@@ -140,7 +165,7 @@ namespace HawkSearch.Sdk.SmartResponse
         public Uri? SearchEndpoint { get; set; }
     }
 
-    /// <summary>The whole answer (<see cref="SmartResponseClient.AskAsync"/>).</summary>
+    /// <summary>The whole answer (<see cref="O:HawkSearch.Sdk.SmartResponse.SmartResponseClient.AskAsync"/>).</summary>
     public class SmartResponseAnswer
     {
         /// <summary>The answer, as text. Empty when the search finds nothing. Some agents mark words as **bold**.</summary>
@@ -194,7 +219,7 @@ namespace HawkSearch.Sdk.SmartResponse
         Done,
     }
 
-    /// <summary>One step of a streamed answer (<see cref="SmartResponseClient.StreamAsync"/>).</summary>
+    /// <summary>One step of a streamed answer (<see cref="O:HawkSearch.Sdk.SmartResponse.SmartResponseClient.StreamAsync"/>).</summary>
     public class SmartResponseUpdate
     {
         internal SmartResponseUpdate(SmartResponseUpdateKind kind, string delta, string answer, List<SmartResponseItem>? results)

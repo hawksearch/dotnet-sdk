@@ -14,7 +14,7 @@ namespace HawkSearch.Sdk.Internal
     internal sealed class Transport
     {
         internal static readonly string SdkVersion =
-            typeof(Transport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "1.2.0";
+            typeof(Transport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "1.3.0";
 
         internal static readonly JsonSerializerOptions Json = new JsonSerializerOptions
         {

@@ -2,7 +2,7 @@
 
 Smart Response writes a short AI answer to the visitor's search and shows it above the results, with the products the answer is about. It comes from HawkSearch's assistant service, not from the search API. `HawkSearch.Sdk` asks for it with `client.SmartResponse`: the whole answer at once, or as it's written, to pass on to the page.
 
-> **Version 1.2.0 or later** of `HawkSearch.Sdk`.
+> **Version 1.2.0 or later** of `HawkSearch.Sdk`. Answers that follow the visitor's facets (the `SearchRequest` overloads) need **1.3.0**.
 
 The web sample in the [SDK repository](https://github.com/hawksearch/dotnet-sdk) shows it on its search page (B2B Demo engine): run it and search for "breaker for a 200 amp panel".
 
@@ -46,7 +46,22 @@ foreach (SmartResponseItem item in answer.Results)  // the items the answer is a
 }
 ```
 
-`GetField` gives a field's first value: every field in `item.Document` is a list, as in search results. An answer takes a few seconds, so don't make a page wait for `AskAsync` before it shows the results. Use it for background work, or stream the answer as below.
+`GetField` gives a field's first value: every field in `item.Document` is a list, as in search results.
+
+## Answer the search the visitor sees
+
+On a search page with facets, pass the search too: the same `SearchRequest` you gave `Search.SearchAsync`. The answer then only uses items that match the visitor's facets (1.3.0):
+
+```csharp
+var search = new SearchRequest
+{
+    Keyword = "breaker",
+    FacetSelections = new() { ["manufacturer_name"] = new() { "Murray" } },
+};
+SmartResponseAnswer murray = await hawk.SmartResponse.AskAsync("breaker", search);   // a Murray breaker
+```
+
+The SDK sends it as `searchRequestJson` and leaves out the page number, page size and sort: those don't change the answer. An answer takes a few seconds, so don't make a page wait for `AskAsync` before it shows the results. Use it for background work, or stream the answer as below.
 
 ## Stream it to the search page
 
@@ -59,11 +74,14 @@ await foreach (SmartResponseUpdate update in hawk.SmartResponse.StreamAsync(keyw
 }
 ```
 
-The web sample sends the results page as usual and lets the browser fetch the answer afterwards from its own endpoint, which passes each update on as a [server-sent event](https://developer.mozilla.org/docs/Web/API/Server-sent_events). The visitor sees the results at once and the answer appearing a second or two later. In `Program.cs`:
+`StreamAsync(keyword, search, cancellationToken)` takes the visitor's search the same way.
+
+The web sample sends the results page as usual and lets the browser fetch the answer afterwards from its own endpoint, which passes each update on as a [server-sent event](https://developer.mozilla.org/docs/Web/API/Server-sent_events). The visitor sees the results at once and the answer appearing a second or two later. The browser calls the endpoint with the page's keyword and facets (`?q=breaker&f.manufacturer_name=Murray`), and the endpoint builds the same search request as the page (`SearchModel.FacetsFrom` reads the facets from the address). In `Program.cs`:
 
 ```csharp
-// Smart Response for the search page (called by wwwroot/smart-response.js). Sends the answer to the browser as it's
-// written, as server-sent events: "text" (a few words), "results" (the items it's about), then "done" (or "failed").
+// Smart Response for the search page (called by wwwroot/smart-response.js with the page's own query string). Sends the
+// answer to the browser as it's written, as server-sent events: "text" (a few words), "results" (the items it's about),
+// then "done" (or "failed"). The visitor's facets go with it, so the answer only uses items that match them.
 app.MapGet("/api/smart-response", async (string? q, HawkSearchClient hs, HttpContext http, ILogger<Program> log, CancellationToken ct) =>
 {
     http.Response.ContentType = "text/event-stream";
@@ -78,7 +96,9 @@ app.MapGet("/api/smart-response", async (string? q, HawkSearchClient hs, HttpCon
     if (keyword.Length < 3 || hs.Options.SmartResponse == null) { await Send("done", new { }); return; }
     try
     {
-        await foreach (var update in hs.SmartResponse.StreamAsync(keyword, ct))
+        var facets = WebSample.Pages.SearchModel.FacetsFrom(http.Request.Query);
+        var search = new SearchRequest { Keyword = keyword, FacetSelections = facets.Count > 0 ? facets : null };
+        await foreach (var update in hs.SmartResponse.StreamAsync(keyword, search, ct))
         {
             if (update.Kind == SmartResponseUpdateKind.Text) await Send("text", new { delta = update.Delta });
             else if (update.Kind == SmartResponseUpdateKind.Results)
@@ -109,7 +129,7 @@ On the search page (`Pages/Search.cshtml`), an empty card where the answer shoul
 @if (Model.ShowSmartResponse)
 {
     @* Smart Response: wwwroot/smart-response.js fills this in from /api/smart-response once the page is shown *@
-    <section class="smart-response" id="smart-response" data-q="@Model.Keyword" hidden aria-live="polite">
+    <section class="smart-response" id="smart-response" hidden aria-live="polite">
         <h2 class="smart-response__title">Smart Response</h2>
         <div class="smart-response__body"><p class="smart-response__wait">Finding an answer for “@Model.Keyword”…</p></div>
         <ul class="smart-response__items"></ul>
@@ -118,7 +138,7 @@ On the search page (`Pages/Search.cshtml`), an empty card where the answer shoul
 }
 ```
 
-`wwwroot/smart-response.js` reads the events and fills in the card:
+`wwwroot/smart-response.js` reads the events and fills in the card. It keeps finished answers for the browser tab (`sessionStorage`), so moving to page 2 or changing the sort shows the same answer without asking again:
 
 ```js
 // Smart Response on the search page: shows the answer from /api/smart-response (Program.cs) as it's written.
@@ -127,38 +147,61 @@ On the search page (`Pages/Search.cshtml`), an empty card where the answer shoul
     if (!box) return;
     const body = box.querySelector('.smart-response__body');
     const list = box.querySelector('.smart-response__items');
+
+    // The search the answer is about: the keyword and the selected facets (f.<field>=<value>) from this page's address.
+    // Paging and sorting don't change the answer, so they're left out.
+    const params = new URLSearchParams(location.search);
+    const search = new URLSearchParams([...params].filter(([key]) => key === 'q' || key.startsWith('f.')));
+    search.sort();
+    // An answer already shown in this tab (for example before moving to page 2) is shown again without asking
+    const cacheKey = 'smart-response:' + search;
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+
     let answer = '';
+    let items = [];
     box.hidden = false;
 
-    const source = new EventSource('/api/smart-response?q=' + encodeURIComponent(box.dataset.q));
+    // Paragraphs, with the agent's **bold** words in bold. Text only: the answer is never used as HTML.
+    const showText = () => body.replaceChildren(...answer.split(/\n{2,}/).map((paragraph) => {
+        const p = document.createElement('p');
+        paragraph.split(/\*\*(.+?)\*\*/g).forEach((part, i) => p.append(i % 2 ? Object.assign(document.createElement('strong'), { textContent: part }) : part));
+        return p;
+    }));
+    const showItems = () => list.replaceChildren(...items.map((item) => {
+        const a = Object.assign(document.createElement('a'), { href: item.href || '#', title: item.reason || '' });
+        if (item.image) a.append(Object.assign(document.createElement('img'), { src: item.image, alt: '' }));
+        a.append(Object.assign(document.createElement('span'), { textContent: item.title }));
+        if (item.price) a.append(Object.assign(document.createElement('b'), { textContent: '$' + item.price }));
+        const li = document.createElement('li');
+        li.append(a);
+        return li;
+    }));
+
+    if (cached) {
+        ({ answer, items } = cached);
+        showText();
+        showItems();
+        return;
+    }
+
+    const source = new EventSource('/api/smart-response?' + search);
     // Close on the last event, and on any error: an EventSource would otherwise connect again and again
-    const stop = () => {
+    const stop = (complete) => {
         source.close();
         if (!answer) box.hidden = true; // nothing to say (or it failed): the results are still there
+        else if (complete) sessionStorage.setItem(cacheKey, JSON.stringify({ answer, items }));
     };
     source.addEventListener('text', (e) => {
         answer += JSON.parse(e.data).delta;
-        // Paragraphs, with the agent's **bold** words in bold. Text only: the answer is never used as HTML.
-        body.replaceChildren(...answer.split(/\n{2,}/).map((paragraph) => {
-            const p = document.createElement('p');
-            paragraph.split(/\*\*(.+?)\*\*/g).forEach((part, i) => p.append(i % 2 ? Object.assign(document.createElement('strong'), { textContent: part }) : part));
-            return p;
-        }));
+        showText();
     });
     source.addEventListener('results', (e) => {
-        for (const item of JSON.parse(e.data)) {
-            const a = Object.assign(document.createElement('a'), { href: item.href || '#', title: item.reason || '' });
-            if (item.image) a.append(Object.assign(document.createElement('img'), { src: item.image, alt: '' }));
-            a.append(Object.assign(document.createElement('span'), { textContent: item.title }));
-            if (item.price) a.append(Object.assign(document.createElement('b'), { textContent: '$' + item.price }));
-            const li = document.createElement('li');
-            li.append(a);
-            list.append(li);
-        }
+        items = JSON.parse(e.data);
+        showItems();
     });
-    source.addEventListener('done', stop);
-    source.addEventListener('failed', stop);
-    source.onerror = stop;
+    source.addEventListener('done', () => stop(true));
+    source.addEventListener('failed', () => stop(false));
+    source.onerror = () => stop(false);
 })();
 ```
 
@@ -184,6 +227,7 @@ And its styles, in `wwwroot/site.css`:
 
 ## Good to know
 
+- **The answer follows the facets.** Each new combination of keyword and facets is a new AI request, which takes a few seconds. Paging and sorting reuse the answer.
 - **The answer never holds up the page.** The results are sent first; if Smart Response fails, the endpoint logs it and the card disappears.
 - **The wording comes from the agent.** Tone, length and what to do when nothing fits are part of the agent's instructions in e360, not your code. Some agents mark words as `**bold**`: the script shows those in bold and everything else as plain text (never as HTML).
 - **The product fields** are this engine's: `name`, `url`, `imageurl` and `price`. Use your engine's field names in the endpoint.
@@ -208,6 +252,7 @@ curl -s -X POST "https://assistant-prod.hawksearch.net/invocations" \
 | `query` | Yes | The visitor's search. The service runs the search itself. |
 | `stream` | No | `true` sends the answer a few words at a time as it's written (server-sent events), so the visitor sees it start at once. `false` sends it whole. |
 | `searchEndpoint` | No | The search API the service searches. Leave it out for production; `https://searchapi-test.hawksearch.net` for an engine on test. |
+| `searchRequestJson` | No | The search the visitor sees, as the Search API takes it: `{ "ClientGuid": "…", "Keyword": "breaker", "FacetSelections": { "manufacturer_name": ["Murray"] } }`. The answer then only uses items that match the visitor's facets. A JSON object, not a string. Rapid UI 8 sends it too. |
 
 With `"stream": false` the answer is one JSON object:
 

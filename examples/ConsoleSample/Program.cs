@@ -65,6 +65,17 @@ foreach (SmartResponseItem item in answer.Results)  // the items the answer is a
     Console.WriteLine($"  {item.GetField("name")}  {item.GetField("url")}  ({item.Reason})");
 }
 
+// 7. Smart Response for the search the visitor sees: with a facet selected, the answer only uses matching items
+var search = new SearchRequest
+{
+    Keyword = "breaker",
+    FacetSelections = new() { ["manufacturer_name"] = new() { "Murray" } },
+};
+SmartResponseAnswer murray = await hs.SmartResponse.AskAsync("breaker", search);   // a Murray breaker
+
+Console.WriteLine($"\nSmart Response \"breaker\", manufacturer Murray:\n{murray.Recommendation}");
+foreach (SmartResponseItem item in murray.Results) Console.WriteLine($"  {item.GetField("name")}  ({item.GetField("manufacturer_name")})");
+
 // Indexing needs the engine's API key and changes the engine, so it isn't run here. A safe full reindex (see the docs):
 //   var hawk = new HawkSearchClient(new HawkSearchOptions { Engine = "...", ClientGuid = "...", ApiKey = key });
 //   await hawk.Fields.CreateMissingFieldsAsync(fields);

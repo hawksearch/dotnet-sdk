@@ -59,8 +59,9 @@ app.MapGet("/api/autocomplete", async (string? q, HawkSearchClient hs, VisitorCo
     });
 });
 
-// Smart Response for the search page (called by wwwroot/smart-response.js). Sends the answer to the browser as it's
-// written, as server-sent events: "text" (a few words), "results" (the items it's about), then "done" (or "failed").
+// Smart Response for the search page (called by wwwroot/smart-response.js with the page's own query string). Sends the
+// answer to the browser as it's written, as server-sent events: "text" (a few words), "results" (the items it's about),
+// then "done" (or "failed"). The visitor's facets go with it, so the answer only uses items that match them.
 app.MapGet("/api/smart-response", async (string? q, HawkSearchClient hs, HttpContext http, ILogger<Program> log, CancellationToken ct) =>
 {
     http.Response.ContentType = "text/event-stream";
@@ -75,7 +76,9 @@ app.MapGet("/api/smart-response", async (string? q, HawkSearchClient hs, HttpCon
     if (keyword.Length < 3 || hs.Options.SmartResponse == null) { await Send("done", new { }); return; }
     try
     {
-        await foreach (var update in hs.SmartResponse.StreamAsync(keyword, ct))
+        var facets = WebSample.Pages.SearchModel.FacetsFrom(http.Request.Query);
+        var search = new SearchRequest { Keyword = keyword, FacetSelections = facets.Count > 0 ? facets : null };
+        await foreach (var update in hs.SmartResponse.StreamAsync(keyword, search, ct))
         {
             if (update.Kind == SmartResponseUpdateKind.Text) await Send("text", new { delta = update.Delta });
             else if (update.Kind == SmartResponseUpdateKind.Results)

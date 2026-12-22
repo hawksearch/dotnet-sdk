@@ -8,7 +8,7 @@ dotnet add package HawkSearch.Sdk
 
 Or in Visual Studio: right-click the project › **Manage NuGet Packages** › **Browse**, search for `HawkSearch.Sdk` and click **Install**.
 
-> **Not on nuget.org yet.** Until the package is published, build it from the [SDK repository](https://github.com/hawksearch/dotnet-sdk): `dotnet pack src/HawkSearch.Sdk -c Release` creates `HawkSearch.Sdk.1.2.0.nupkg`. Add its folder as a package source (`dotnet nuget add source <folder> -n local`), or reference `src/HawkSearch.Sdk/HawkSearch.Sdk.csproj` from your solution.
+> **Not on nuget.org yet.** Until the package is published, build it from the [SDK repository](https://github.com/hawksearch/dotnet-sdk): `dotnet pack src/HawkSearch.Sdk -c Release` creates `HawkSearch.Sdk.1.3.0.nupkg`. Add its folder as a package source (`dotnet nuget add source <folder> -n local`), or reference `src/HawkSearch.Sdk/HawkSearch.Sdk.csproj` from your solution.
 
 The package targets .NET Standard 2.0 and .NET 8, so it works in:
 
