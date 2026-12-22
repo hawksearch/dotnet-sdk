@@ -9,6 +9,7 @@
 | `Tracking` | Events for reports, recommendations and AI ranking | Only `IdentifyAsync` |
 | `Indexing` | Indexes, items, hierarchies | Yes |
 | `Fields` | The engine's field list | Yes |
+| `SmartResponse` | An AI answer to a search ([Smart Response](dotnet-sdk-smart-response), 1.2.0) | No |
 
 ## Creating it
 
@@ -38,6 +39,7 @@ The client is thread-safe. Create one and reuse it for the life of the applicati
 | `Timeout` | 100 seconds | Per call. Rebuild calls allow 10 minutes. |
 | `IndexingBatchSize` | 125 | Most items in one indexing call (HawkSearch's limit is 125). |
 | `IndexingBatchBytes` | 4 MB | Largest indexing request. Batches are split to stay under it. |
+| `SmartResponse` | none | `AccountId` and `AgentId` of your Smart Response agent (`ApiUrl` and `SearchEndpoint` optional). Needed only for `SmartResponse` (1.2.0). |
 | `SearchUrl`, `IndexingUrl`, `TrackingUrl`, `RecommendationsUrl`, `DashboardUrl` | worked out | Set one only if your engine doesn't use the vanity addresses. Give the host, such as `https://searchapi-na.hawksearch.com`. |
 
 The addresses the SDK works out:
