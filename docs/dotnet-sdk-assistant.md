@@ -1,6 +1,6 @@
 # Assistant
 
-The HawkSearch Assistant is an AI chat that answers questions, searches your index and shows products. It's a browser widget, [`@bridgeline-digital/hawkai-assistant`](https://www.npmjs.com/package/@bridgeline-digital/hawkai-assistant), so it isn't part of this SDK: your pages load it with a script tag. On server-rendered search pages you can still connect the two: the page tells the assistant what the visitor searched for, and the assistant can open a new search.
+The HawkSearch Assistant is the AI chat in the bottom-right corner of the page: it answers questions, searches your index and shows products. It's a browser widget, [`@bridgeline-digital/hawkai-assistant`](https://www.npmjs.com/package/@bridgeline-digital/hawkai-assistant), so it isn't part of this SDK: your pages load it with a script tag. This page shows how to add it to an ASP.NET site and make it match your design.
 
 The web sample in the [SDK repository](https://github.com/hawksearch/dotnet-sdk) has the assistant on every page, in the sample's own look (add `?look=dashboard` to an address to see the look set in the dashboard). The code below comes from it.
 
@@ -91,81 +91,9 @@ assistant.initialize({ ...config, ui: { ...siteLook, hawkSearchFieldMappings: { 
 
 `ui.styles` replaces any custom CSS saved in the dashboard. The class names and every `ui` setting are listed in [Embedding Your Assistant](https://developerdocs.hawksearch.com/docs/embedding-your-assistant); the [React SDK's Assistant page](react-sdk-assistant#make-it-look-like-your-site) has a table of the main classes.
 
-## Connect it to the search page
+## Going further
 
-### Tell the assistant what the visitor is looking at
-
-`setContext` adds facts to every question sent after it, so "which of these is cheapest?" means the results on the page. The server knows the search, so write it into the search page:
-
-```cshtml
-<script type="application/json" id="assistant-context">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
-{
-    page = Model.IsLanding ? "Landing page: " + Model.Heading : "Search results",
-    keyword = Model.IsLanding ? "" : Model.Keyword ?? "",
-    filters = Model.Selected,
-    totalResults = r.Pagination.NofResults,
-    shownResults = r.Results.Take(12).Select(x => System.Net.WebUtility.HtmlDecode(x.Document.GetValue("name") ?? x.DocId)),
-}))</script>
-```
-
-and hand it over once the widget has started:
-
-```js
-const ready = assistant.initialize({ /* … */ });
-const contextTag = document.getElementById('assistant-context');
-const context = contextTag ? JSON.parse(contextTag.textContent) : null;
-ready.then(() => assistant.setContext(context ?? { page: document.title }));
-```
-
-Keep the context small: names, not whole results. Use your own field for the name (`name` on the B2B Demo engine).
-
-### Ask about this search
-
-A button on the search page that hands the visitor's keyword to the assistant. `sendMessage` opens the chat and sends the question:
-
-```js
-document.querySelector('[data-ask-assistant]')?.addEventListener('click', () => {
-    ready.then(() => assistant.sendMessage(context?.keyword
-        ? `I searched for "${context.keyword}". Which of these results would you recommend, and why?`
-        : 'Which of these results would you recommend, and why?'));
-});
-```
-
-Write the question as a sentence. The assistant's safety filter removes what looks like personal data, and it took the short "Help me choose: breaker" for a username and blocked the message. With widget 1.2.0 a blocked message shows no answer and no error.
-
-### Let the assistant open a search
-
-A custom tool is a function the assistant can call. On a server-rendered site, showing results means opening the search page. Wait until the reply is complete: leaving the page earlier cuts the reply off.
-
-```js
-let pendingSearch = null;
-window.addEventListener('hawkai-assistant:response-complete', () => {
-    if (pendingSearch) location.href = pendingSearch;
-});
-
-assistant.initialize({
-    // …
-    tools: [
-        {
-            name: 'show_results_on_page',
-            description:
-                'Shows search results for a keyword on the page the visitor is looking at (it opens the search page). ' +
-                'Use it when the visitor asks to see, list or browse products on the page.',
-            inputSchema: {
-                type: 'object',
-                properties: { keyword: { type: 'string', description: 'What to search for, e.g. "20 amp breaker"' } },
-                required: ['keyword'],
-            },
-            execute: async ({ keyword }) => {
-                pendingSearch = '/search?q=' + encodeURIComponent(keyword);
-                return `The search page with the results for "${keyword}" opens when you finish your reply.`;
-            },
-        },
-    ],
-});
-```
-
-The conversation is kept in the visitor's browser, so the chat stays open on the new page and the new page's context goes with the next question.
+The widget can do more than the default chat: `setContext` sends facts about the page with every question (the product the visitor is looking at, for example), `sendMessage` opens the chat with a question, and custom tools let the assistant call your own code. They're described in [Embedding Your Assistant](https://developerdocs.hawksearch.com/docs/embedding-your-assistant). Write the page's facts into the page from Razor as JSON, the same way as the IDs above. If you write a question for the visitor, write it as a sentence: the assistant's safety filter took the short "Help me choose: breaker" for a username and blocked it, and widget 1.2.0 shows nothing for a blocked message.
 
 ## Good to know
 

@@ -8,8 +8,7 @@
   `AutocompleteItem.GetItemId(fields)` (autocomplete answers have no `DocId`: falls back to `id`, then `key`).
 - Tracking: `AutocompleteTrendingItemClickAsync` (event 18) and `AutocompleteTrendingCategoryClickAsync` (event 17).
 - Web sample: Instant Engage in the header search box (`/go/trending`, `/go/trending-category` track the clicks), and
-  the HawkSearch Assistant widget on every page (site look, product-card field mapping, search context, "Ask the
-  assistant" button, a tool that opens a search once the reply is complete).
+  the HawkSearch Assistant widget on every page (site look, product-card field mapping).
 
 ### Changed
 - `AutocompleteClickAsync` throws `ArgumentException` for an empty keyword. The Tracking API answers HTTP 400 for it.

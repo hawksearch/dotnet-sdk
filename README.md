@@ -84,7 +84,7 @@ Both run against HawkSearch's public B2B Demo engine (read-only: they search and
 | | |
 | --- | --- |
 | [`examples/ConsoleSample`](examples/ConsoleSample/Program.cs) | Search, a facet, a landing page, autocomplete and a recommendation widget, printed to the console. Ends with commented indexing code. |
-| [`examples/WebSample`](examples/WebSample) | ASP.NET Core Razor Pages store search: search box with autocomplete and Instant Engage, the HawkSearch Assistant (AI chat widget, connected to the search), facets, sorting, paging, landing pages, spelling, recommendations and server-side tracking (visitor cookies, click redirects). |
+| [`examples/WebSample`](examples/WebSample) | ASP.NET Core Razor Pages store search: search box with autocomplete and Instant Engage, the HawkSearch Assistant (AI chat widget), facets, sorting, paging, landing pages, spelling, recommendations and server-side tracking (visitor cookies, click redirects). |
 
 ```bash
 dotnet run --project examples/ConsoleSample
