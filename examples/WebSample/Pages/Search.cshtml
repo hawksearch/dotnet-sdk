@@ -36,6 +36,17 @@
     }
 </div>
 
+@if (Model.ShowSmartResponse)
+{
+    @* Smart Response: wwwroot/smart-response.js fills this in from /api/smart-response once the page is shown *@
+    <section class="smart-response" id="smart-response" data-q="@Model.Keyword" hidden aria-live="polite">
+        <h2 class="smart-response__title">Smart Response</h2>
+        <div class="smart-response__body"><p class="smart-response__wait">Finding an answer for “@Model.Keyword”…</p></div>
+        <ul class="smart-response__items"></ul>
+    </section>
+    <script src="~/smart-response.js" asp-append-version="true" defer></script>
+}
+
 <div class="layout">
     <aside class="facets">
         <details open>

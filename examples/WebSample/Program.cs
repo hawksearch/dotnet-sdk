@@ -1,10 +1,11 @@
 // HawkSearch .NET SDK: web sample (ASP.NET Core Razor Pages).
 // A server-rendered search page on HawkSearch's public B2B Demo engine: search, facets, sorting, paging, landing
-// pages, spelling, autocomplete with Instant Engage, a recommendation widget, server-side event tracking and the
-// HawkSearch Assistant (AI chat widget).
+// pages, spelling, autocomplete with Instant Engage, Smart Response, a recommendation widget, server-side event
+// tracking and the HawkSearch Assistant (AI chat widget).
 // Run: dotnet run --project examples/WebSample, then open http://localhost:5162
 using HawkSearch.Sdk;
 using HawkSearch.Sdk.Search;
+using HawkSearch.Sdk.SmartResponse;
 using HawkSearch.Sdk.Tracking;
 using Microsoft.AspNetCore.HttpOverrides;
 using WebSample;
@@ -56,6 +57,46 @@ app.MapGet("/api/autocomplete", async (string? q, HawkSearchClient hs, VisitorCo
         categories = ac.Categories.Select(c => new { title = c.Title, href = Category(c) }),
         popular = ac.Popular.Select(p => new { title = p.Keyword, href = $"/search?q={E(p.Keyword)}" }),
     });
+});
+
+// Smart Response for the search page (called by wwwroot/smart-response.js). Sends the answer to the browser as it's
+// written, as server-sent events: "text" (a few words), "results" (the items it's about), then "done" (or "failed").
+app.MapGet("/api/smart-response", async (string? q, HawkSearchClient hs, HttpContext http, ILogger<Program> log, CancellationToken ct) =>
+{
+    http.Response.ContentType = "text/event-stream";
+    http.Response.Headers.CacheControl = "no-cache";
+    async Task Send(string name, object data)
+    {
+        await http.Response.WriteAsync($"event: {name}\ndata: {System.Text.Json.JsonSerializer.Serialize(data)}\n\n", ct);
+        await http.Response.Body.FlushAsync(ct);
+    }
+
+    var keyword = q?.Trim() ?? "";
+    if (keyword.Length < 3 || hs.Options.SmartResponse == null) { await Send("done", new { }); return; }
+    try
+    {
+        await foreach (var update in hs.SmartResponse.StreamAsync(keyword, ct))
+        {
+            if (update.Kind == SmartResponseUpdateKind.Text) await Send("text", new { delta = update.Delta });
+            else if (update.Kind == SmartResponseUpdateKind.Results)
+                await Send("results", update.Results.Take(3).Select(i => new
+                {
+                    title = System.Net.WebUtility.HtmlDecode(i.GetField("name") ?? ""), // this engine's names contain &reg; etc.
+                    href = i.GetField("url"),
+                    image = i.GetField("imageurl"),
+                    price = i.GetField("price"),
+                    reason = i.Reason,
+                }));
+            else await Send("done", new { });
+        }
+    }
+    catch (OperationCanceledException) when (ct.IsCancellationRequested) { } // the visitor left the page
+    catch (Exception e)
+    {
+        // The results are already on the page: log it and leave the answer out
+        log.LogWarning(e, "Smart Response failed");
+        await Send("failed", new { });
+    }
 });
 
 // Result click: track it, then send the visitor to the product. Only addresses on the store's own hosts are followed.

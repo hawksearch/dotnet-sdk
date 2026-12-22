@@ -1,0 +1,447 @@
+event: session
+data: {"sessionId": "6726c5c7-3773-4c92-b3cc-2eaf6a8fed55", "actorId": "9dd8d7ea-fae3-4ce3-9fb8-9c760c7a3ea7"}
+
+event: text
+data: {"delta": "Based"}
+
+event: text
+data: {"delta": " on"}
+
+event: text
+data: {"delta": " your"}
+
+event: text
+data: {"delta": " search"}
+
+event: text
+data: {"delta": " for"}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " breaker"}
+
+event: text
+data: {"delta": " for"}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " panel"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " I"}
+
+event: text
+data: {"delta": " recommend"}
+
+event: text
+data: {"delta": " the"}
+
+event: text
+data: {"delta": " Eaton"}
+
+event: text
+data: {"delta": " HF"}
+
+event: text
+data: {"delta": "D"}
+
+event: text
+data: {"delta": "3"}
+
+event: text
+data: {"delta": "0"}
+
+event: text
+data: {"delta": "8"}
+
+event: text
+data: {"delta": "0"}
+
+event: text
+data: {"delta": " Panel"}
+
+event: text
+data: {"delta": " Mount"}
+
+event: text
+data: {"delta": " Type"}
+
+event: text
+data: {"delta": " HF"}
+
+event: text
+data: {"delta": "D"}
+
+event: text
+data: {"delta": " Mold"}
+
+event: text
+data: {"delta": "ed"}
+
+event: text
+data: {"delta": " Case"}
+
+event: text
+data: {"delta": " Circuit"}
+
+event: text
+data: {"delta": " Break"}
+
+event: text
+data: {"delta": "er"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": " This"}
+
+event: text
+data: {"delta": " 3"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "pole"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " 8"}
+
+event: text
+data: {"delta": "0"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "amp"}
+
+event: text
+data: {"delta": " breaker"}
+
+event: text
+data: {"delta": " is"}
+
+event: text
+data: {"delta": " rated"}
+
+event: text
+data: {"delta": " for"}
+
+event: text
+data: {"delta": " 6"}
+
+event: text
+data: {"delta": "0"}
+
+event: text
+data: {"delta": "0"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "volt"}
+
+event: text
+data: {"delta": " AC"}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " 2"}
+
+event: text
+data: {"delta": "5"}
+
+event: text
+data: {"delta": "0"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "volt"}
+
+event: text
+data: {"delta": " DC"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " making"}
+
+event: text
+data: {"delta": " it"}
+
+event: text
+data: {"delta": " suitable"}
+
+event: text
+data: {"delta": " for"}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " variety"}
+
+event: text
+data: {"delta": " of"}
+
+event: text
+data: {"delta": " commercial"}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " industrial"}
+
+event: text
+data: {"delta": " applications"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": " It"}
+
+event: text
+data: {"delta": " features"}
+
+event: text
+data: {"delta": " high"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "speed"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " blow"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "open"}
+
+event: text
+data: {"delta": " action"}
+
+event: text
+data: {"delta": " for"}
+
+event: text
+data: {"delta": " superior"}
+
+event: text
+data: {"delta": " performance"}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " is"}
+
+event: text
+data: {"delta": " UL"}
+
+event: text
+data: {"delta": " listed"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " CSA"}
+
+event: text
+data: {"delta": "/"}
+
+event: text
+data: {"delta": "CCC"}
+
+event: text
+data: {"delta": " certified"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " meets"}
+
+event: text
+data: {"delta": " IEC"}
+
+event: text
+data: {"delta": "/"}
+
+event: text
+data: {"delta": "I"}
+
+event: text
+data: {"delta": "EE"}
+
+event: text
+data: {"delta": "/"}
+
+event: text
+data: {"delta": "NEMA"}
+
+event: text
+data: {"delta": "/"}
+
+event: text
+data: {"delta": "V"}
+
+event: text
+data: {"delta": "DE"}
+
+event: text
+data: {"delta": " standards"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": " This"}
+
+event: text
+data: {"delta": " breaker"}
+
+event: text
+data: {"delta": " is"}
+
+event: text
+data: {"delta": " also"}
+
+event: text
+data: {"delta": " ideal"}
+
+event: text
+data: {"delta": " for"}
+
+event: text
+data: {"delta": " reverse"}
+
+event: text
+data: {"delta": " feed"}
+
+event: text
+data: {"delta": " applications"}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " has"}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " trip"}
+
+event: text
+data: {"delta": " range"}
+
+event: text
+data: {"delta": " of"}
+
+event: text
+data: {"delta": " 1"}
+
+event: text
+data: {"delta": "5"}
+
+event: text
+data: {"delta": "-"}
+
+event: text
+data: {"delta": "2"}
+
+event: text
+data: {"delta": "2"}
+
+event: text
+data: {"delta": "5"}
+
+event: text
+data: {"delta": " amps"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": "\n\nIf"}
+
+event: text
+data: {"delta": " you"}
+
+event: text
+data: {"delta": " need"}
+
+event: text
+data: {"delta": " further"}
+
+event: text
+data: {"delta": " details"}
+
+event: text
+data: {"delta": " or"}
+
+event: text
+data: {"delta": " assistance"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " customer"}
+
+event: text
+data: {"delta": " success"}
+
+event: text
+data: {"delta": " director"}
+
+event: text
+data: {"delta": " can"}
+
+event: text
+data: {"delta": " help"}
+
+event: text
+data: {"delta": "."}
+
+event: Results
+data: {"Results": [{"DocId": "121859", "reason": "This breaker matches the user's need for a panel mount breaker with high amperage and voltage ratings, and it has robust certifications and features.", "Document": {"length": [""], "url": ["https://hawk-demo.com/product/eaton-hfd3080-panel-mount-type-hfd-molded-case-circuit-breaker-3-pole-80-amp-600-volt-ac-250-volt-dc/"], "manufacturer_name": ["Eaton"], "name": ["Eaton HFD3080 Panel Mount Type HFD Molded Case Circuit Breaker 3-Pole 80-Amp 600-Volt AC 250-Volt DC"], "description": ["Eaton Type HFD 3-Pole F-Frame molded case circuit breaker is rated at 80-Amps and 600-Volt AC/250-Volt DC at 50/60-Hz. Interrupt rating of this circuit breaker is 25-Kilo-Amps at 600-Volt AC and 22-Kilo-Amps at 250-Volt DC. This 3-Phase thermal-magnetic circuit breaker features high-speed, blow open action for superior performance. It measures 4.125-Inch x 3.375-Inch x 6-Inch. It is suitable for use in panelboard, switchboard, motor control center and busway applications. Panel mountable circuit breaker has standard pressure type load terminals and accommodates wire of size 4 - 1/0-AWG. This non-interchangeable circuit breaker with 15 - 225-Amps trip range, is ideal for reverse feed applications. Circuit breaker is UL listed, CSA/CCC certified, CE marked and meets IEC/IEE/NEMA/VDE standards."], "excerpt": [""], "connection_type": [""], "key": ["121859"], "type": ["product"], "category": ["Power Distribution"], "amperage": ["80 A", "225 A"], "material": [""], "imageurl": ["https://hawksearch-sales.demos.hawksearch.com/sales/blb2b/assets/P18744.jpg"], "price": ["9.94"], "voltage": ["600 V", "250 V"], "tab": ["Products"], "nominal_size": [""], "color": [""], "finish": [""], "certifications": ["UL Listed", "CSA Certified", "NEMA Rated"], "application": ["Commercial", "Industrial"], "sku": ["121859"]}}], "reasoning": "The Eaton HFD3080 breaker is a strong recommendation because it matches the user's need for a panel mount breaker with high amperage and voltage ratings, and it has robust certifications and features."}
+
+event: done
+data: {"usage": {"inputTokens": 2697, "outputTokens": 266, "totalTokens": 2963, "cacheReadInputTokens": 0, "cacheWriteInputTokens": 0}, "diagnostics": {"duplicateIdsCollapsed": 0, "skippedNoDocument": 0, "skippedNoId": 0, "truncated": false, "queryResolvedFrom": "query", "resultCount": 4, "trackingId": "6f5b3f89-e285-48fa-98d1-5916f374ec4e", "droppedIds": [], "recommendationSource": "prose"}}
+

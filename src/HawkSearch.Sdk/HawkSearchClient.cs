@@ -5,6 +5,7 @@ using HawkSearch.Sdk.Indexing;
 using HawkSearch.Sdk.Internal;
 using HawkSearch.Sdk.Recommendations;
 using HawkSearch.Sdk.Search;
+using HawkSearch.Sdk.SmartResponse;
 using HawkSearch.Sdk.Tracking;
 
 namespace HawkSearch.Sdk
@@ -26,6 +27,7 @@ namespace HawkSearch.Sdk
             Tracking = new TrackingClient(transport);
             Indexing = new IndexingClient(transport, Search);
             Fields = new FieldsClient(transport);
+            SmartResponse = new SmartResponseClient(transport);
         }
 
         /// <summary>The settings this client uses.</summary>
@@ -45,6 +47,9 @@ namespace HawkSearch.Sdk
 
         /// <summary>Fields (needs the API key; server only).</summary>
         public FieldsClient Fields { get; }
+
+        /// <summary>Smart Response: an AI answer to a search (needs <see cref="HawkSearchOptions.SmartResponse"/>).</summary>
+        public SmartResponseClient SmartResponse { get; }
 
         /// <summary>The SDK's version.</summary>
         public static string Version => Transport.SdkVersion;

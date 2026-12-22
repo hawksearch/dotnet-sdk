@@ -14,7 +14,7 @@ namespace HawkSearch.Sdk.Internal
     internal sealed class Transport
     {
         internal static readonly string SdkVersion =
-            typeof(Transport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "1.1.0";
+            typeof(Transport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "1.2.0";
 
         internal static readonly JsonSerializerOptions Json = new JsonSerializerOptions
         {
@@ -98,6 +98,62 @@ namespace HawkSearch.Sdk.Internal
                     throw new HawkSearchException($"Could not read HawkSearch's answer from {uri.AbsolutePath}: {e.Message}", response.StatusCode, Clip(text), uri, e);
                 }
             }
+        }
+
+        /// <summary>POSTs JSON to a full address outside the engine's hosts (the assistant service) and reads the JSON answer.</summary>
+        public async Task<T> PostToAsync<T>(Uri uri, object body, CancellationToken ct)
+        {
+            using var response = await PostRawAsync(uri, body, "application/json", HttpCompletionOption.ResponseContentRead, ct).ConfigureAwait(false);
+            var text = response.Content == null ? "" : await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(text)) return default!;
+            try
+            {
+                return JsonSerializer.Deserialize<T>(text, Json)!;
+            }
+            catch (JsonException e)
+            {
+                throw new HawkSearchException($"Could not read the answer from {uri.Host}: {e.Message}", response.StatusCode, Clip(text), uri, e);
+            }
+        }
+
+        /// <summary>
+        /// POSTs JSON to a full address and returns as soon as the answer starts (server-sent events). The timeout
+        /// covers the wait for the first byte; reading the stream is limited by the caller's cancellation token.
+        /// </summary>
+        public Task<HttpResponseMessage> PostStreamAsync(Uri uri, object body, CancellationToken ct)
+            => PostRawAsync(uri, body, "text/event-stream", HttpCompletionOption.ResponseHeadersRead, ct);
+
+        private async Task<HttpResponseMessage> PostRawAsync(Uri uri, object body, string accept, HttpCompletionOption completion, CancellationToken ct)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, uri);
+            request.Headers.TryAddWithoutValidation("User-Agent", ServerUserAgent);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
+            request.Content = new StringContent(JsonSerializer.Serialize(body, body.GetType(), Json), Encoding.UTF8, "application/json");
+
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(options.Timeout);
+            HttpResponseMessage response;
+            try
+            {
+                response = await http.SendAsync(request, completion, cts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new HawkSearchException($"{uri.Host} did not answer within {options.Timeout.TotalSeconds:0} seconds.", requestUri: uri);
+            }
+            catch (HttpRequestException e)
+            {
+                throw new HawkSearchException($"Could not reach {uri.Host}: {e.Message}", requestUri: uri, inner: e);
+            }
+            if (!response.IsSuccessStatusCode)
+            {
+                using (response)
+                {
+                    var text = response.Content == null ? "" : await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    throw new HawkSearchException($"{uri.Host} answered {(int)response.StatusCode} {response.ReasonPhrase} for POST {uri.AbsolutePath}.", response.StatusCode, Clip(text), uri);
+                }
+            }
+            return response;
         }
 
         private static string Clip(string text) => text.Length > 2000 ? text.Substring(0, 2000) : text;

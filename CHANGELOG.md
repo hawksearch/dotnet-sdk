@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (December 2026)
+
+### New
+- Smart Response: `client.SmartResponse.AskAsync(query)` (the whole answer: `Recommendation` and the `Results` it's
+  about) and `StreamAsync(query)` (the answer as it's written: `Text`, `Results`, `Done` updates). Calls the HawkSearch
+  assistant service (`POST {ApiUrl}/invocations`, `action: "smartResponse"`), not genai.bridgeline.com. Settings:
+  `HawkSearchOptions.SmartResponse` (`AccountId`, `AgentId`; `ApiUrl` and `SearchEndpoint` optional).
+- Web sample: Smart Response on the search page, streamed through `/api/smart-response`. Console sample: `AskAsync`.
+
 ## 1.1.0 (December 2026)
 
 ### New

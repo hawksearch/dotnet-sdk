@@ -24,6 +24,8 @@ public class SearchModel(HawkSearchClient hs, VisitorContext vc, ILogger<SearchM
     public Dictionary<string, List<string>> Selected { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string? Error { get; private set; }
     public bool IsLanding => !string.IsNullOrWhiteSpace(Slug);
+    /// <summary>Smart Response is set up (appsettings.json › HawkSearch › SmartResponse) and this is a keyword search.</summary>
+    public bool ShowSmartResponse => hs.Options.SmartResponse != null && !IsLanding && (Keyword?.Trim().Length ?? 0) >= 3;
     public string Heading => IsLanding ? (Result?.PageHeading ?? Result?.Name ?? Slug!.Trim('/')) : string.IsNullOrWhiteSpace(Keyword) ? "All items" : $"Results for “{Keyword}”";
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)

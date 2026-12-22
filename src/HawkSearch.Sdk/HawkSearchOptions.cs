@@ -54,6 +54,9 @@ namespace HawkSearch.Sdk
         /// <summary>Overrides the dashboard host (default https://{engine}.{env.}dashboard-{region}.hawksearch.com).</summary>
         public Uri? DashboardUrl { get; set; }
 
+        /// <summary>Smart Response settings (agent and account). Only needed for <c>client.SmartResponse</c>.</summary>
+        public SmartResponse.SmartResponseOptions? SmartResponse { get; set; }
+
         /// <summary>Most documents sent in one indexing call (HawkSearch accepts up to 125).</summary>
         public int IndexingBatchSize { get; set; } = 125;
 

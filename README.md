@@ -61,6 +61,7 @@ builder.Services.AddHawkSearch(o => builder.Configuration.GetSection("HawkSearch
 | `Tracking` | Page load, search, click, add to cart, sale, rate, banner, recommendation and autocomplete clicks (also Instant Engage's trending item and category clicks); `IdentifyAsync` | Only `IdentifyAsync` |
 | `Indexing` | `RebuildAsync`: a safe full reindex in one call (new index, checks, switch, switch back on failure). Also every step on its own: indexes, items in batches, updates, deletes, hierarchies | Yes |
 | `Fields` | List fields, create fields, `CreateMissingFieldsAsync` | Yes |
+| `SmartResponse` | `AskAsync` (an AI answer to a search), `StreamAsync` (the answer as it's written). Needs `HawkSearchOptions.SmartResponse` | No |
 
 Keep the API key on the server. The Client GUID is the engine's public search key.
 
@@ -84,7 +85,7 @@ Both run against HawkSearch's public B2B Demo engine (read-only: they search and
 | | |
 | --- | --- |
 | [`examples/ConsoleSample`](examples/ConsoleSample/Program.cs) | Search, a facet, a landing page, autocomplete and a recommendation widget, printed to the console. Ends with commented indexing code. |
-| [`examples/WebSample`](examples/WebSample) | ASP.NET Core Razor Pages store search: search box with autocomplete and Instant Engage, the HawkSearch Assistant (AI chat widget), facets, sorting, paging, landing pages, spelling, recommendations and server-side tracking (visitor cookies, click redirects). |
+| [`examples/WebSample`](examples/WebSample) | ASP.NET Core Razor Pages store search: search box with autocomplete and Instant Engage, Smart Response, the HawkSearch Assistant (AI chat widget), facets, sorting, paging, landing pages, spelling, recommendations and server-side tracking (visitor cookies, click redirects). |
 
 ```bash
 dotnet run --project examples/ConsoleSample

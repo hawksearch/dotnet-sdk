@@ -14,6 +14,7 @@ The HawkSearch .NET SDK (`HawkSearch.Sdk`) is a C# client for HawkSearch's APIs.
 | Send page-load, search, click, add-to-cart and sale events | [Tracking](dotnet-sdk-tracking) |
 | Show trending products and popular searches before the visitor types | [Instant Engage](dotnet-sdk-instant-engage) |
 | Add the HawkSearch Assistant (AI chat) to your pages | [Assistant](dotnet-sdk-assistant) |
+| Show an AI answer to the visitor's search above the results | [Smart Response](dotnet-sdk-smart-response) |
 | Send your products and content to HawkSearch | [Indexing operations](dotnet-sdk-indexing-operations) |
 | Move from `Hawksearch.NET.SDK` or its Exporter | [Working with Export API](dotnet-sdk-working-with-export-api) and [Versions and changes](dotnet-sdk-release-notes) |
 

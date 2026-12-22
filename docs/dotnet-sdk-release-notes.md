@@ -8,7 +8,8 @@ dotnet add package HawkSearch.Sdk
 
 | Version | What it is |
 | --- | --- |
-| `HawkSearch.Sdk` 1.1.0 (December 2026) | **Use this.** The version these docs and the [examples](https://github.com/hawksearch/dotnet-sdk/tree/main/examples) use. |
+| `HawkSearch.Sdk` 1.2.0 (December 2026) | **Use this.** The version these docs and the [examples](https://github.com/hawksearch/dotnet-sdk/tree/main/examples) use. |
+| `HawkSearch.Sdk` 1.1.0 (December 2026) | Instant Engage. 1.2.0 adds to it without changing anything that worked. |
 | `HawkSearch.Sdk` 1.0.0 (December 2026) | The first version. 1.1.0 adds to it without changing anything that worked. |
 | `Hawksearch.NET.SDK` 10.2.6600.x to 13.3.7600.42 | The previous package, on the iDev NuGet feed (`https://nuget.idevdesign.net/nuget`). Its version numbers follow Sitefinity. It's no longer updated. Moving to 1.0 is described [below](#moving-from-hawksearchnetsdk). |
 
@@ -22,6 +23,13 @@ The full list of changes is in the repository's [CHANGELOG.md](https://github.co
 | .NET Framework | 4.8, through .NET Standard 2.0 |
 | ASP.NET Core | 8 (the web sample) |
 | HawkSearch | Search API v2, Recommendations API v2, Tracking API, Indexing API v2, Dashboard API v11 |
+
+## What 1.2.0 added
+
+- **[Smart Response](dotnet-sdk-smart-response):** `client.SmartResponse.AskAsync` (the whole answer) and `StreamAsync` (the answer as it's written), with the settings in `HawkSearchOptions.SmartResponse`. It uses the HawkSearch assistant service, not genai.bridgeline.com.
+- **Web sample:** Smart Response on the search page, streamed to the browser as it's written.
+
+Moving from 1.1.0: nothing to change.
 
 ## What 1.1.0 added
 

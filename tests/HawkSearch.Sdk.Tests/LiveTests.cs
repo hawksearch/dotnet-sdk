@@ -1,3 +1,4 @@
+using HawkSearch.Sdk.SmartResponse;
 using HawkSearch.Sdk.Search;
 
 namespace HawkSearch.Sdk.Tests;
@@ -74,6 +75,35 @@ public class LiveTests
         var widget = await Client().Recommendations.GetWidgetAsync(Guid.Parse("425ffd7a-dca4-4f80-a2bd-5faa8410c75f"), visitor: Visitor);
         Assert.NotNull(widget);
         Assert.NotEmpty(widget!.Items);
+    }
+
+    [SkippableFactAttribute]
+    public async Task Smart_response_answers_and_streams()
+    {
+        if (!Enabled) return;
+        var options = new HawkSearchOptions
+        {
+            Engine = "b2bdemosite",
+            ClientGuid = "245df0f1809f40058410e18cd04287c6",
+            ApplicationName = "HawkSearch.Sdk.Tests",
+            SmartResponse = new() { AccountId = "e3662", AgentId = "00216b57512d4c1390f7fe51ec226241" },
+        };
+        var hs = new HawkSearchClient(options);
+        var answer = await hs.SmartResponse.AskAsync("breaker for a 200 amp panel");
+        Assert.Contains("breaker", answer.Recommendation, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(answer.Results);
+        Assert.False(string.IsNullOrEmpty(answer.Results[0].GetField("name")));
+
+        var texts = 0;
+        SmartResponseUpdate? last = null;
+        await foreach (var u in hs.SmartResponse.StreamAsync("breaker for a 200 amp panel"))
+        {
+            if (u.Kind == SmartResponseUpdateKind.Text) texts++;
+            last = u;
+        }
+        Assert.True(texts > 10);
+        Assert.Equal(SmartResponseUpdateKind.Done, last!.Kind);
+        Assert.Contains("breaker", last.Answer, StringComparison.OrdinalIgnoreCase);
     }
 }
 

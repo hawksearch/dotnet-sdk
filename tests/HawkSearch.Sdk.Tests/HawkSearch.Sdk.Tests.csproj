@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <None Include="Samples\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Samples\*.json;Samples\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

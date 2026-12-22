@@ -76,3 +76,19 @@ footer { text-align: center; font-size: 14px; color: #55557a; padding: 24px 16px
     .card a { padding: 10px; }
 }
 
+
+/* Smart Response (Pages/Search.cshtml, wwwroot/smart-response.js) */
+.smart-response { margin: 0 0 24px; padding: 20px 24px; border: 1px solid #d9d4ff; border-radius: 24px; background: linear-gradient(180deg, #f6f4ff, #fff); line-height: 1.55; }
+.smart-response[hidden] { display: none; }
+.smart-response__title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.smart-response__title::before { content: '✦'; color: var(--peri); }
+.smart-response p { margin: 0 0 10px; }
+.smart-response__wait { color: #5f6b7a; animation: smart-response-pulse 1.4s ease-in-out infinite; }
+@keyframes smart-response-pulse { 50% { opacity: .45; } }
+.smart-response__items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.smart-response__items:empty { display: none; }
+.smart-response__items a { display: flex; align-items: center; gap: 12px; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-decoration: none; font-size: 14px; }
+.smart-response__items a:hover { border-color: var(--peri); }
+.smart-response__items img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.smart-response__items span { flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.smart-response__items b { white-space: nowrap; }

@@ -1,14 +1,17 @@
 ﻿// HawkSearch .NET SDK: console sample.
-// Read-only calls to HawkSearch's public B2B Demo engine: search, a facet filter, a landing page, autocomplete and a
-// recommendation widget. Run: dotnet run --project examples/ConsoleSample -- [keyword]
+// Read-only calls to HawkSearch's public B2B Demo engine: search, a facet filter, a landing page, autocomplete, a
+// recommendation widget and Smart Response. Run: dotnet run --project examples/ConsoleSample -- [keyword]
 using HawkSearch.Sdk;
 using HawkSearch.Sdk.Search;
+using HawkSearch.Sdk.SmartResponse;
 
 var hs = new HawkSearchClient(new HawkSearchOptions
 {
     Engine = "b2bdemosite",                          // first part of the vanity hosts
     ClientGuid = "245df0f1809f40058410e18cd04287c6", // Workbench: Admin › Account Info › Setup Info
     ApplicationName = "HawkSearch-ConsoleSample/1.0",
+    // Smart Response: the engine's client group ID and its Smart Response agent
+    SmartResponse = new SmartResponseOptions { AccountId = "e3662", AgentId = "00216b57512d4c1390f7fe51ec226241" },
 });
 
 // A console app has no site visitor. On a website, pass the visitor's IP address and browser User-Agent
@@ -52,6 +55,15 @@ var widget = await hs.Recommendations.GetWidgetAsync(Guid.Parse("425ffd7a-dca4-4
 Console.WriteLine($"\nRecommendations \"{widget?.Title}\": {widget?.Items.Count} items");
 foreach (var item in widget?.Items.Take(3) ?? Enumerable.Empty<HawkSearch.Sdk.Recommendations.RecommendationItem>())
     Console.WriteLine($"  #{item.ItemIndex} {item.GetField("name") ?? item.Id}  ${item.Price}");
+
+// 6. Smart Response: an AI answer to a search (takes a few seconds)
+SmartResponseAnswer answer = await hs.SmartResponse.AskAsync("breaker for a 200 amp panel");
+
+Console.WriteLine($"\nSmart Response \"breaker for a 200 amp panel\":\n{answer.Recommendation}");
+foreach (SmartResponseItem item in answer.Results)  // the items the answer is about
+{
+    Console.WriteLine($"  {item.GetField("name")}  {item.GetField("url")}  ({item.Reason})");
+}
 
 // Indexing needs the engine's API key and changes the engine, so it isn't run here. A safe full reindex (see the docs):
 //   var hawk = new HawkSearchClient(new HawkSearchOptions { Engine = "...", ClientGuid = "...", ApiKey = key });
