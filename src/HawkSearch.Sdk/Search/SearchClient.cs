@@ -21,6 +21,9 @@ namespace HawkSearch.Sdk.Search
             if (request == null) throw new ArgumentNullException(nameof(request));
             if (request.MaxPerPage is int size && size <= 0) throw new ArgumentOutOfRangeException(nameof(request), "MaxPerPage must be positive (0 returns no results). Leave it null for the engine's default.");
             if (request.PageNo is int page && page < 1) throw new ArgumentOutOfRangeException(nameof(request), "PageNo starts at 1.");
+            // HawkSearch ignores an image without RequestType ImageSearch and runs an ordinary search
+            if (!string.IsNullOrEmpty(request.ImageData) && !string.Equals(request.RequestType, RequestTypes.ImageSearch, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("ImageData needs RequestType = RequestTypes.ImageSearch.", nameof(request));
             var body = Body.WithClient(request, transport.Options.ClientGuid, visitor);
             return transport.PostAsync<SearchResponse>("searchapi", "api/v2/search", body, visitor, apiKey: false, cancellationToken);
         }

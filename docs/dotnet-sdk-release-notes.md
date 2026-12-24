@@ -8,7 +8,8 @@ dotnet add package HawkSearch.Sdk
 
 | Version | What it is |
 | --- | --- |
-| `HawkSearch.Sdk` 1.3.0 (December 2026) | **Use this.** The version these docs and the [examples](https://github.com/hawksearch/dotnet-sdk/tree/main/examples) use. |
+| `HawkSearch.Sdk` 1.4.0 (December 2026) | **Use this.** The version these docs and the [examples](https://github.com/hawksearch/dotnet-sdk/tree/main/examples) use. |
+| `HawkSearch.Sdk` 1.3.0 (December 2026) | Smart Response follows the facets. 1.4.0 adds to it without changing anything that worked. |
 | `HawkSearch.Sdk` 1.2.0 (December 2026) | Smart Response. 1.3.0 adds to it without changing anything that worked. |
 | `HawkSearch.Sdk` 1.1.0 (December 2026) | Instant Engage. 1.2.0 adds to it without changing anything that worked. |
 | `HawkSearch.Sdk` 1.0.0 (December 2026) | The first version. 1.1.0 adds to it without changing anything that worked. |
@@ -24,6 +25,13 @@ The full list of changes is in the repository's [CHANGELOG.md](https://github.co
 | .NET Framework | 4.8, through .NET Standard 2.0 |
 | ASP.NET Core | 8 (the web sample) |
 | HawkSearch | Search API v2, Recommendations API v2, Tracking API, Indexing API v2, Dashboard API v11 |
+
+## What 1.4.0 added
+
+- **[Smart Search](dotnet-sdk-smart-search):** `SearchRequest.RequestType` (`RequestTypes.ConceptSearch`, `UnifiedSearch`, `ImageSearch`) and `SearchRequest.ImageData`, with `SearchRequest.ToImageData(bytes, contentType)` to make the data URL. `SearchAsync` refuses `ImageData` without `RequestType = ImageSearch` (HawkSearch would ignore the picture).
+- **Web sample:** a Keyword / Concept / Unified switch on the search page, and image search from the header (upload, drag and drop, or describe a picture). The browser shrinks the picture before sending it.
+
+Moving from 1.3.0: nothing to change.
 
 ## What 1.3.0 added
 

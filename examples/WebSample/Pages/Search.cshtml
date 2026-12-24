@@ -19,8 +19,28 @@
 }
 
 <div class="results-head">
+    @if (Model.HasImage)
+    {
+        <img class="searched-image" src="/image-search/@Model.ImageId" alt="Your picture" />
+    }
     <h1>@Model.Heading</h1>
     <p class="count">@r.Pagination.NofResults.ToString("N0") @(r.Pagination.NofResults == 1 ? "item" : "items")</p>
+    @if (Model.ImageExpired)
+    {
+        <p class="spell">That picture is no longer kept on the server (pictures are kept for an hour). Upload it again with the camera button.</p>
+    }
+    @if (!Model.IsLanding && !Model.IsImageSearch && !string.IsNullOrWhiteSpace(Model.Keyword))
+    {
+        @* Smart Search: the same words as a keyword, concept or unified search *@
+        <nav class="search-types" aria-label="Search type">
+            <span>Search by</span>
+            @foreach (var (type, label) in SearchModel.SearchTypes)
+            {
+                if (type == Model.RequestType) { <span class="on" aria-current="true">@label</span> }
+                else { <a href="@Model.TypeUrl(type)">@label</a> }
+            }
+        </nav>
+    }
     @if (!string.IsNullOrEmpty(r.AdjustedKeyword) && !string.Equals(r.AdjustedKeyword, Model.Keyword, StringComparison.OrdinalIgnoreCase))
     {
         <p class="spell">No results for “@Model.Keyword”. Showing results for <strong>@r.AdjustedKeyword</strong>.</p>

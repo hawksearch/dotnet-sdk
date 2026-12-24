@@ -449,3 +449,40 @@ public class DependencyInjectionTests
         Assert.Equal("demoengine", a.Options.Engine);
     }
 }
+
+public class SmartSearchTests
+{
+    [Fact]
+    public async Task Sends_request_type_and_image_data()
+    {
+        var h = new FakeHandler(FakeHandler.Sample("search.json"));
+        var image = SearchRequest.ToImageData(new byte[] { 1, 2, 3 }, "image/PNG");
+        Assert.Equal("data:image/png;base64,AQID", image);
+        await FakeHandler.Client(h).Search.SearchAsync(new SearchRequest { RequestType = RequestTypes.ImageSearch, ImageData = image });
+        using var json = JsonDocument.Parse(h.Requests[0].Body);
+        Assert.Equal("ImageSearch", json.RootElement.GetProperty("RequestType").GetString());
+        Assert.Equal(image, json.RootElement.GetProperty("ImageData").GetString());
+    }
+
+    [Fact]
+    public async Task Leaves_both_out_of_a_keyword_search()
+    {
+        var h = new FakeHandler(FakeHandler.Sample("search.json"));
+        await FakeHandler.Client(h).Search.SearchAsync("drill");
+        using var json = JsonDocument.Parse(h.Requests[0].Body);
+        Assert.False(json.RootElement.TryGetProperty("RequestType", out _));
+        Assert.False(json.RootElement.TryGetProperty("ImageData", out _));
+    }
+
+    [Fact]
+    public async Task Image_without_image_search_type_is_refused()
+    {
+        var h = new FakeHandler(FakeHandler.Sample("search.json"));
+        var client = FakeHandler.Client(h);
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Search.SearchAsync(new SearchRequest { ImageData = "data:image/jpeg;base64,AQID" }));
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Search.SearchAsync(new SearchRequest { RequestType = RequestTypes.ConceptSearch, ImageData = "data:image/jpeg;base64,AQID" }));
+        Assert.Empty(h.Requests);
+        Assert.Throws<ArgumentException>(() => SearchRequest.ToImageData(new byte[] { 1 }, "text/plain"));
+        Assert.Throws<ArgumentException>(() => SearchRequest.ToImageData(Array.Empty<byte>()));
+    }
+}

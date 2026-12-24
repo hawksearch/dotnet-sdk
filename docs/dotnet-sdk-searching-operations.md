@@ -128,6 +128,7 @@ if (!string.IsNullOrEmpty(result.Redirect.Location))
 
 | Option | What it does |
 | --- | --- |
+| `RequestType`, `ImageData` | Smart Search: concept, unified or image search instead of a keyword search. See [Smart Search](dotnet-sdk-smart-search). |
 | `SearchWithin` | Search inside the current results ("search within"). |
 | `Query` | An extra filter, such as `manufacturer_name.Keyword:"Philips Lighting"`. **Add `.Keyword` to the field name:** without it HawkSearch ignores the filter and returns everything, without an error. |
 | `BoostQueries` | Raise items matching a query, for this search only. |

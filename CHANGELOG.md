@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 (December 2026)
+
+### New
+- Smart Search: `SearchRequest.RequestType` (`RequestTypes.DefaultSearch`, `ConceptSearch`, `UnifiedSearch`,
+  `ImageSearch`) and `SearchRequest.ImageData` (the picture as a data URL), with `SearchRequest.ToImageData(bytes,
+  contentType)`. An image search takes a picture or a `Keyword` describing one. `SearchAsync` throws
+  `ArgumentException` for `ImageData` without `RequestType = ImageSearch`: HawkSearch ignores the picture then.
+- Web sample: a Keyword / Concept / Unified switch on the search page (the header box keeps the type), and image search
+  from the header: upload or drop a picture (wwwroot/image-search.js shrinks it to 1024 px JPEG in the browser; HawkSearch
+  fails on images above about 3.5 MB of base64) or describe one. The server keeps the picture for an hour under a short
+  id (`ImageStore`), so facets, paging and Back keep the image search. Console sample: concept and image search.
+
 ## 1.3.0 (December 2026)
 
 ### New

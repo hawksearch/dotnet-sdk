@@ -1,6 +1,7 @@
 ﻿// HawkSearch .NET SDK: console sample.
 // Read-only calls to HawkSearch's public B2B Demo engine: search, a facet filter, a landing page, autocomplete, a
-// recommendation widget and Smart Response. Run: dotnet run --project examples/ConsoleSample -- [keyword]
+// recommendation widget, Smart Response and Smart Search. Run: dotnet run --project examples/ConsoleSample -- [keyword]
+// Image search by a picture: set HAWKSEARCH_IMAGE to the path of a JPEG, PNG or WebP file.
 using HawkSearch.Sdk;
 using HawkSearch.Sdk.Search;
 using HawkSearch.Sdk.SmartResponse;
@@ -75,6 +76,33 @@ SmartResponseAnswer murray = await hs.SmartResponse.AskAsync("breaker", search);
 
 Console.WriteLine($"\nSmart Response \"breaker\", manufacturer Murray:\n{murray.Recommendation}");
 foreach (SmartResponseItem item in murray.Results) Console.WriteLine($"  {item.GetField("name")}  ({item.GetField("manufacturer_name")})");
+
+// 8. Smart Search: concept search finds items by meaning, where the keywords alone find almost nothing
+const string question = "something to light a parking lot at night";
+var byKeyword = await hs.Search.SearchAsync(new SearchRequest { Keyword = question }, visitor);
+var byConcept = await hs.Search.SearchAsync(new SearchRequest { Keyword = question, RequestType = RequestTypes.ConceptSearch }, visitor);
+
+Console.WriteLine($"\n\"{question}\": {byKeyword.Pagination.NofResults} keyword results, {byConcept.Pagination.NofResults} concept results");
+foreach (var r in byConcept.Results.Take(3)) Console.WriteLine($"  {r.Document.GetValue("name")}");
+
+// 9. Image search: by a description of the picture, or by the picture itself
+var described = await hs.Search.SearchAsync(new SearchRequest { Keyword = "cordless drill", RequestType = RequestTypes.ImageSearch }, visitor);
+Console.WriteLine($"\nImage search \"cordless drill\": {described.Pagination.NofResults} results");
+foreach (var r in described.Results.Take(3)) Console.WriteLine($"  {r.Document.GetValue("name")}");
+
+var picturePath = Environment.GetEnvironmentVariable("HAWKSEARCH_IMAGE");
+if (File.Exists(picturePath))
+{
+    // Keep pictures small (HawkSearch fails above about 3.5 MB of base64): on a website, shrink them in the browser
+    var contentType = Path.GetExtension(picturePath).ToLowerInvariant() switch { ".png" => "image/png", ".webp" => "image/webp", _ => "image/jpeg" };
+    var byPicture = await hs.Search.SearchAsync(new SearchRequest
+    {
+        RequestType = RequestTypes.ImageSearch,
+        ImageData = SearchRequest.ToImageData(File.ReadAllBytes(picturePath), contentType),
+    }, visitor);
+    Console.WriteLine($"\nImage search {Path.GetFileName(picturePath)}: {byPicture.Pagination.NofResults} results");
+    foreach (var r in byPicture.Results.Take(3)) Console.WriteLine($"  {r.Document.GetValue("name")}");
+}
 
 // Indexing needs the engine's API key and changes the engine, so it isn't run here. A safe full reindex (see the docs):
 //   var hawk = new HawkSearchClient(new HawkSearchOptions { Engine = "...", ClientGuid = "...", ApiKey = key });

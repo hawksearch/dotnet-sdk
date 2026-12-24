@@ -31,6 +31,31 @@ namespace HawkSearch.Sdk.Search
         /// <summary>Selected facet values: facet field (or ParamName) → values, e.g. ["category"] = ["Lighting"].</summary>
         public Dictionary<string, List<string>>? FacetSelections { get; set; }
 
+        /// <summary>
+        /// Smart Search: how the keyword is searched. One of <see cref="RequestTypes"/>: DefaultSearch (keywords, the
+        /// default), ConceptSearch (by meaning: "something to light a parking lot at night"), UnifiedSearch (keyword and
+        /// concept together) or ImageSearch (with <see cref="ImageData"/>, or a <see cref="Keyword"/> describing the
+        /// picture). The type must be turned on for the engine.
+        /// </summary>
+        public string? RequestType { get; set; }
+
+        /// <summary>
+        /// Image search: the picture as a data URL ("data:image/jpeg;base64,…"; JPEG, PNG or WebP), with
+        /// <see cref="RequestType"/> = <see cref="RequestTypes.ImageSearch"/>. Make it with <see cref="ToImageData"/>.
+        /// Keep it small: HawkSearch fails on images above about 3.5 MB of base64 (an HTTP 500, or a 400 that says the
+        /// JSON is invalid). A photo shrunk to 1024 pixels as JPEG is about 100–300 KB and searches just as well.
+        /// </summary>
+        public string? ImageData { get; set; }
+
+        /// <summary>Makes <see cref="ImageData"/> from an image file's bytes, e.g. <c>ToImageData(bytes, "image/png")</c>.</summary>
+        public static string ToImageData(byte[] image, string contentType = "image/jpeg")
+        {
+            if (image == null || image.Length == 0) throw new ArgumentException("The image is empty.", nameof(image));
+            if (string.IsNullOrWhiteSpace(contentType) || !contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("contentType must be an image type, e.g. image/jpeg.", nameof(contentType));
+            return "data:" + contentType.ToLowerInvariant() + ";base64," + Convert.ToBase64String(image);
+        }
+
         /// <summary>A keyword to search within the current results.</summary>
         public string? SearchWithin { get; set; }
 
@@ -69,6 +94,19 @@ namespace HawkSearch.Sdk.Search
         /// <see cref="HawkSearchVisitor"/> you pass, unless you set them here.
         /// </summary>
         public ClientData? ClientData { get; set; }
+    }
+
+    /// <summary>The Smart Search types for <see cref="SearchRequest.RequestType"/>.</summary>
+    public static class RequestTypes
+    {
+        /// <summary>Keyword search (the default; you don't need to send it).</summary>
+        public const string DefaultSearch = "DefaultSearch";
+        /// <summary>Concept search: finds items by meaning, for questions and descriptions.</summary>
+        public const string ConceptSearch = "ConceptSearch";
+        /// <summary>Unified search: keyword and concept search together.</summary>
+        public const string UnifiedSearch = "UnifiedSearch";
+        /// <summary>Image search (visual search): by a picture (<see cref="SearchRequest.ImageData"/>) or a description of one (<see cref="SearchRequest.Keyword"/>).</summary>
+        public const string ImageSearch = "ImageSearch";
     }
 
     /// <summary>A query and its boost weight.</summary>

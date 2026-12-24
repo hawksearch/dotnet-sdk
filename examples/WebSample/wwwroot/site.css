@@ -65,8 +65,39 @@ footer { text-align: center; font-size: 14px; color: #55557a; padding: 24px 16px
 .banner img { max-width: 100%; border-radius: 20px; }
 .empty, .message { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
 
+/* Smart Search: search type switch (Pages/Search.cshtml) and image search (Pages/Shared/_Layout.cshtml, wwwroot/image-search.js) */
+.search-types { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 0; font-size: 14px; }
+.search-types > span:first-child { margin-right: 4px; color: #55557a; }
+.search-types a, .search-types .on { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); text-decoration: none; font-weight: 600; }
+.search-types a:hover { border-color: var(--peri); }
+.search-types .on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.searched-image { float: left; width: 96px; height: 96px; object-fit: contain; margin: 4px 20px 8px 0; border-radius: 20px; border: 1px solid var(--line); background: #fff; }
+.results-head::after { content: ""; display: block; clear: both; }
+.image-search > summary { list-style: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; border: 2px solid var(--line); background: #fff; cursor: pointer; color: var(--navy); }
+.image-search > summary::-webkit-details-marker { display: none; }
+.image-search[open] > summary, .image-search > summary:hover { border-color: var(--peri); }
+.image-search__panel { position: absolute; top: calc(100% + 8px); right: 32px; width: min(480px, calc(100vw - 32px)); box-sizing: border-box; padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 16px 40px rgba(0, 0, 67, .12); display: grid; gap: 14px; }
+.image-drop { display: block; text-align: center; padding: 28px 16px; border: 2px dashed #c9c4f2; border-radius: 20px; background: #f8f7ff; cursor: pointer; }
+.image-drop.is-over, .image-drop:hover { border-color: var(--peri); background: var(--lav); }
+.image-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.image-drop:focus-within { outline: 2px solid var(--peri); outline-offset: 2px; }
+.image-drop small { display: block; margin-top: 6px; color: #55557a; }
+.image-pick { color: var(--orange); font-weight: 700; text-decoration: underline; }
+.image-upload.is-busy .image-drop { opacity: .5; pointer-events: none; }
+.image-upload.is-busy .image-drop strong::after { content: " (searching…)"; }
+.image-error { margin: 8px 0 0; color: #b42318; font-weight: 600; }
+.image-describe { display: flex; gap: 8px; }
+.image-describe input { flex: 1; min-width: 0; font: inherit; padding: 10px 16px; border: 2px solid var(--line); border-radius: 999px; outline: none; }
+.image-describe input:focus { border-color: var(--peri); }
+.image-describe button, .image-upload button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--navy); color: #fff; cursor: pointer; }
+
 @media (max-width: 760px) {
-    .top { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 16px; }
+    .top { flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; }
+    .top .logo { flex-basis: 100%; }
+    .top .searchbox { flex: 1 1 0; min-width: 0; gap: 8px; }
+    .top { gap: 12px 8px; }
+    .image-search__panel { right: 16px; }
+    .searched-image { width: 72px; height: 72px; }
     .searchbox button { padding: 11px 16px; }
     main { padding: 16px 16px 40px; }
     .hero { padding: 24px; } .hero h1 { font-size: 30px; }

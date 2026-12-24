@@ -44,6 +44,19 @@ public class LiveTests
     }
 
     [SkippableFactAttribute]
+    public async Task Smart_search_concept_and_image_description()
+    {
+        if (!Enabled) return;
+        var hs = Client();
+        const string question = "something to light a parking lot at night";
+        var keyword = await hs.Search.SearchAsync(new SearchRequest { Keyword = question }, Visitor);
+        var concept = await hs.Search.SearchAsync(new SearchRequest { Keyword = question, RequestType = RequestTypes.ConceptSearch }, Visitor);
+        Assert.True(concept.Results.Count > keyword.Results.Count); // the keywords alone find almost nothing
+        var described = await hs.Search.SearchAsync(new SearchRequest { Keyword = "cordless drill", RequestType = RequestTypes.ImageSearch }, Visitor);
+        Assert.NotEmpty(described.Results);
+    }
+
+    [SkippableFactAttribute]
     public async Task Landing_page_spelling_and_autocomplete()
     {
         if (!Enabled) return;

@@ -1,7 +1,7 @@
 // HawkSearch .NET SDK: web sample (ASP.NET Core Razor Pages).
 // A server-rendered search page on HawkSearch's public B2B Demo engine: search, facets, sorting, paging, landing
-// pages, spelling, autocomplete with Instant Engage, Smart Response, a recommendation widget, server-side event
-// tracking and the HawkSearch Assistant (AI chat widget).
+// pages, spelling, autocomplete with Instant Engage, Smart Search (concept, unified and image search), Smart Response,
+// a recommendation widget, server-side event tracking and the HawkSearch Assistant (AI chat widget).
 // Run: dotnet run --project examples/WebSample, then open http://localhost:5162
 using HawkSearch.Sdk;
 using HawkSearch.Sdk.Search;
@@ -18,6 +18,7 @@ builder.Services.AddHawkSearch(o => builder.Configuration.GetSection("HawkSearch
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<VisitorContext>();
 builder.Services.AddSingleton<LinkGuard>();
+builder.Services.AddSingleton<ImageStore>();
 // Behind a proxy or load balancer, the visitor's IP arrives in X-Forwarded-For: trust it only from known proxies
 // (KnownProxies / KnownNetworks; the default trusts localhost only).
 builder.Services.Configure<ForwardedHeadersOptions>(o => o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
@@ -100,6 +101,38 @@ app.MapGet("/api/smart-response", async (string? q, HawkSearchClient hs, HttpCon
         log.LogWarning(e, "Smart Response failed");
         await Send("failed", new { });
     }
+});
+
+// Image search: the picture from the "Search by image" form. wwwroot/image-search.js shrinks it in the browser first
+// (1024 px JPEG, about 100–300 KB): HawkSearch fails on images above about 3.5 MB of base64. The picture is kept under a
+// short id and the visitor goes on to /search?requestType=ImageSearch&img=<id>. Without JavaScript the form posts the
+// original file, so only smaller pictures work.
+app.MapPost("/image-search", async (HttpRequest request, ImageStore images, CancellationToken ct) =>
+{
+    var fromScript = request.Headers.Accept.ToString().Contains("application/json");
+    IResult Fail(string message) => fromScript ? Results.Json(new { error = message }, statusCode: 400) : Results.Text(message, statusCode: 400);
+
+    if (!request.HasFormContentType) return Fail("Choose a picture.");
+    var file = (await request.ReadFormAsync(ct)).Files["image"];
+    if (file == null || file.Length == 0) return Fail("Choose a picture.");
+    if (file.ContentType is not ("image/jpeg" or "image/png" or "image/webp")) return Fail("Use a JPEG, PNG or WebP picture.");
+    if (file.Length > 2_500_000) return Fail("That picture is too large (over 2.5 MB). With JavaScript on, the page shrinks it before sending it.");
+
+    using var bytes = new MemoryStream();
+    await file.CopyToAsync(bytes, ct);
+    var id = images.Add(SearchRequest.ToImageData(bytes.ToArray(), file.ContentType));
+    var url = "/search?requestType=ImageSearch&img=" + id;
+    return fromScript ? Results.Json(new { url }) : Results.Redirect(url);
+});
+
+// The uploaded picture, shown on the search page above its results.
+app.MapGet("/image-search/{id}", (string id, ImageStore images) =>
+{
+    var data = images.Get(id);
+    if (data == null) return Results.NotFound();
+    var comma = data.IndexOf(',');
+    var type = data[5..data.IndexOf(';')]; // "data:image/jpeg;base64,…"
+    return Results.File(Convert.FromBase64String(data[(comma + 1)..]), type);
 });
 
 // Result click: track it, then send the visitor to the product. Only addresses on the store's own hosts are followed.
